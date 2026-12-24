@@ -65,7 +65,11 @@ def _decode_and_save_worker(hmm, entry, probs, save_name, show, tag_list):
     return entry.name
 
 def eval_jam(cross_net_name, chord_dict_name='ismir2017', show=False, use_bass=True, use_7=True, use_extended=True, n_jobs=12):
-    nets = [NetworkInterface(ChordNet(None), cross_net_name % i, load_checkpoint=True) for i in range(5)]
+    if '%d' in cross_net_name:
+        nets = [NetworkInterface(ChordNet(None), cross_net_name % i, load_checkpoint=True) for i in range(5)]
+    else:
+        single_net = NetworkInterface(ChordNet(None), cross_net_name, load_checkpoint=True)
+        nets = [single_net] * 5
     jam = new_datasets.create_jam_dataset()
     jam.append_extractor(CQTV2, 'cqt')
     jam.append_extractor(FrameCount, 'n_frame', source='cqt')

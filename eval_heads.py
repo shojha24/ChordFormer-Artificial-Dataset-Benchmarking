@@ -250,13 +250,18 @@ def evaluate_heads(model_pattern='chordformer_head16(1.0,1.0)_s%d.best', max_son
     storage_x.load()
     storage_y.load()
 
-    # Load 5 fold models
-    models = []
-    for f in range(5):
-        net_name = model_pattern % f
-        print(f"Loading checkpoint {net_name}...")
-        model = NetworkInterface(ChordNet(None, triad_only=False), net_name, load_checkpoint=True)
-        models.append(model)
+    # Load 5 fold models (or a single zero-shot model if '%d' is not in model_pattern)
+    if '%d' in model_pattern:
+        models = []
+        for f in range(5):
+            net_name = model_pattern % f
+            print(f"Loading checkpoint {net_name}...")
+            model = NetworkInterface(ChordNet(None, triad_only=False), net_name, load_checkpoint=True)
+            models.append(model)
+    else:
+        print(f"Loading single zero-shot checkpoint {model_pattern}...")
+        single_model = NetworkInterface(ChordNet(None, triad_only=False), model_pattern, load_checkpoint=True)
+        models = [single_model] * 5
 
     # Buckets for all 6 heads: targets and predictions
     all_targets = [[] for _ in range(6)]
