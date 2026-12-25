@@ -31,7 +31,7 @@ def finetune_fold(
     load_checkpoint=True,
     early_end_epochs=5,
     replay_ratio=0.15,
-    replay_floor=0.10,
+    replay_floor=0.0,
     anneal_replay=True,
     loss_max_clip=10.0,
     loss_min_clip=None,
@@ -40,16 +40,23 @@ def finetune_fold(
     loss_ninth_clamp=True,
     loss_power=0.5,
     discriminative_lr=True,
+    lr_scales=None,
     val_metric='loss',
 ):
     if learning_rates_dict is None:
         learning_rates_dict = {1e-4: 12, 1e-5: 8, 1e-6: 4}
+    if lr_scales is None:
+        lr_scales = {
+            'bottom_layers': 0.4,
+            'top_layers': 0.7,
+            'head': 1.0,
+        }
 
     save_name = f"{save_prefix}_s{slice_id}"
     print(f"\n=== Stage 2: Fine-Tuning Real Fold {slice_id} ({save_name}) ===")
     print(f"Pretrained weights: {pretrained_path}")
     print(f"LR schedule: {learning_rates_dict}, Batch size: {batch_size}")
-    print(f"Replay ratio: {replay_ratio*100:.1f}% (floor: {replay_floor*100:.1f}%, annealed: {anneal_replay}), Discriminative LR: {discriminative_lr}")
+    print(f"Replay ratio: {replay_ratio*100:.1f}% (floor: {replay_floor*100:.1f}%, annealed: {anneal_replay}), Discriminative LR: {discriminative_lr} ({lr_scales})")
     print(f"Loss reweighting: power={loss_power}, max_clip={loss_max_clip}, Val metric: {val_metric}")
 
     weight_path = f'data/cross_subpart_weight{slice_id}.pkl'
@@ -146,6 +153,7 @@ def finetune_fold(
         triad_clamp=loss_triad_clamp,
         ninth_clamp=loss_ninth_clamp,
         discriminative_lr=discriminative_lr,
+        lr_scales=lr_scales,
     )
 
     # 2. Check if a fine-tuning checkpoint already exists to resume from
@@ -195,7 +203,7 @@ if __name__ == '__main__':
     parser.add_argument('--val_batch_size', type=int, default=1, help='Validation batch size (default: 1)')
     parser.add_argument('--num_workers', type=int, default=8, help='Worker threads (default: 8)')
     parser.add_argument('--replay_ratio', type=float, default=0.15, help='Synthetic replay ratio (default: 0.15)')
-    parser.add_argument('--replay_floor', type=float, default=0.10, help='Floor synthetic replay ratio under curriculum annealing (default: 0.10)')
+    parser.add_argument('--replay_floor', type=float, default=0.0, help='Floor synthetic replay ratio under curriculum annealing (default: 0.0)')
     parser.add_argument('--loss_max_clip', type=float, default=10.0, help='Max class weight clip in ReweightedLoss (default: 10.0)')
     parser.add_argument('--loss_min_clip', type=float, default=None, help='Min class weight clip in ReweightedLoss (default: None)')
     parser.add_argument('--no_b7_clamp', action='store_true', help='Disable b7 weight clamp on 7th extension head')
@@ -203,6 +211,9 @@ if __name__ == '__main__':
     parser.add_argument('--no_ninth_clamp', action='store_true', help='Disable safe floor clamp on natural 9th')
     parser.add_argument('--loss_power', type=float, default=0.5, help='Power exponent in ReweightedLoss (default: 0.5)')
     parser.add_argument('--no_discriminative_lr', action='store_true', help='Disable discriminative learning rates')
+    parser.add_argument('--lr_scale_bottom', type=float, default=0.4, help='Discriminative LR multiplier for bottom Conformer layers 0-1 (default: 0.4)')
+    parser.add_argument('--lr_scale_top', type=float, default=0.7, help='Discriminative LR multiplier for upper Conformer layers 2-3 (default: 0.7)')
+    parser.add_argument('--lr_scale_head', type=float, default=1.0, help='Discriminative LR multiplier for output heads (default: 1.0)')
     parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
     parser.add_argument('--no_load_checkpoint', action='store_true', help='Do not resume from existing checkpoint')
     parser.add_argument('--no_anneal_replay', action='store_true', help='Disable replay ratio annealing across LR schedule')
@@ -251,6 +262,11 @@ if __name__ == '__main__':
             loss_ninth_clamp=not args.no_ninth_clamp,
             loss_power=args.loss_power,
             discriminative_lr=not args.no_discriminative_lr,
+            lr_scales={
+                'bottom_layers': args.lr_scale_bottom,
+                'top_layers': args.lr_scale_top,
+                'head': args.lr_scale_head,
+            },
             val_metric=args.val_metric,
         )
 
