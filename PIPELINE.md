@@ -171,7 +171,7 @@ python pretrain_synthetic.py \
   --batch_size 36 \
   --num_workers 8 \
   --total_songs 5000 \
-  --save_name chordformer_head16_synth_pretrain_v3 \
+  --save_name chordformer_head16_synth_pretrain_v4 \
   --no_load_checkpoint
 ```
 
@@ -185,26 +185,27 @@ python pretrain_synthetic.py \
 
 ## Step 4: Stage 1.5 — Zero-Shot Evaluation on Real 1,217 Dataset
 
-Before fine-tuning, evaluate the single Stage 1 checkpoint zero-shot across all 1,217 real songs to measure sim-to-real transfer (both `eval_heads.py` and `val_chordformer_head16.py` support single checkpoints without `%d`):
+Before fine-tuning, evaluate the single Stage 1 checkpoint zero-shot across all 1,217 real songs to measure sim-to-real transfer (both `eval_heads.py` and `val_chordformer_head16.py` support single checkpoints without `%d`). All text reports go under `evals/` and all confusion matrix CSVs/plots go under `cf_mats/`:
 
 ### 4.1 Zero-Shot 6-Head CRF Evaluation & Confusion Matrices
 ```bash
+mkdir -p evals cf_mats
 python eval_heads.py \
-  --model_pattern "chordformer_head16_synth_pretrain_v3.best" \
+  --model_pattern "chordformer_head16_synth_pretrain_v4.best" \
   --crf_penalty 2.0 \
   --tau 0.0 \
-  --save_path eval_heads_zeroshot_v3_report.txt \
-  --cm_dir confusion_matrices_zeroshot_v3
+  --save_path evals/eval_heads_zeroshot_v4_report.txt \
+  --cm_dir cf_mats/confusion_matrices_zeroshot_v4
 ```
 
 ### 4.2 Zero-Shot HMM Decoding & MIREX / WCSR
 ```bash
-python val_chordformer_head16.py "chordformer_head16_synth_pretrain_v3.best" full --n_jobs 12
-python test_for_all_mirex.py "output/output_chordformer_head16_synth_pretrain_v3.best_hmm_full/jam/"
-cp eval_results.txt eval_mirex_zeroshot_v3_results.txt
-cp eval_detailed_breakdown.txt eval_mirex_zeroshot_v3_breakdown.txt
-cp confusion_matrix.png confusion_matrix_zeroshot_v3.png
-cp confusion_matrix.pdf confusion_matrix_zeroshot_v3.pdf
+python val_chordformer_head16.py "chordformer_head16_synth_pretrain_v4.best" full --n_jobs 12
+python test_for_all_mirex.py "output/output_chordformer_head16_synth_pretrain_v4.best_hmm_full/jam/"
+mv eval_results.txt evals/eval_mirex_zeroshot_v4_results.txt
+mv eval_detailed_breakdown.txt evals/eval_mirex_zeroshot_v4_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_zeroshot_v4.png
+mv confusion_matrix.pdf cf_mats/confusion_matrix_zeroshot_v4.pdf
 ```
 
 ---
@@ -229,8 +230,8 @@ Fine-tunes the Stage 1 pretrained model on real 1,217 cross-validation folds usi
 #### Test on Fold 0:
 ```bash
 python finetune_real_fold.py 0 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v3.best.sdict \
-  --save_prefix chordformer_head16_synth_ft_v3 \
+  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v4.best.sdict \
+  --save_prefix chordformer_head16_synth_ft_v4 \
   --val_metric loss \
   --replay_ratio 0.15 \
   --replay_floor 0.0 \
@@ -245,8 +246,8 @@ python finetune_real_fold.py 0 \
 #### Run All 5 Folds:
 ```bash
 python finetune_real_fold.py -1 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v3.best.sdict \
-  --save_prefix chordformer_head16_synth_ft_v3 \
+  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v4.best.sdict \
+  --save_prefix chordformer_head16_synth_ft_v4 \
   --val_metric loss \
   --replay_ratio 0.15 \
   --replay_floor 0.0 \
@@ -258,7 +259,7 @@ python finetune_real_fold.py -1 \
   --no_load_checkpoint
 ```
 
-* **Output Checkpoints:** `cache_data/chordformer_head16_synth_ft_v3_s0.best.sdict` ... `s4.best.sdict`.
+* **Output Checkpoints:** `cache_data/chordformer_head16_synth_ft_v4_s0.best.sdict` ... `s4.best.sdict`.
 
 ---
 
@@ -268,13 +269,15 @@ python finetune_real_fold.py -1 \
 Fits out-of-fold per-class biases directly on the 5 fine-tuned fold checkpoints to eliminate residual `maj → sus4/5` and `N → b7/9` over-prediction without retraining:
 
 ```bash
+mkdir -p evals cf_mats
 python calibrate_biases.py \
   --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" \
   --cache_path cache_data/eval_test_cache_5folds_v3.pkl \
   --recompute_cache \
   --penalty 2.0 \
   --passes 2 \
-  --save_report eval_bias_calibration_v3_report.txt
+  --bias_out cache_data/calibrated_biases_v3.pkl \
+  --save_report evals/eval_bias_calibration_v3_report.txt
 ```
 
 ### 6.2 Multi-Head Evaluation Across All 1,217 Real Songs (Strict Out-of-Fold)
@@ -285,43 +288,70 @@ python calibrate_biases.py \
     --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" \
     --crf_penalty 2.0 \
     --tau 0.0 \
-    --save_path eval_heads_synth_ft_v3_report.txt \
-    --cm_dir confusion_matrices_synth_ft_v3
+    --save_path evals/eval_heads_synth_ft_v3_oof_report.txt \
+    --cm_dir cf_mats/confusion_matrices_synth_ft_v3_oof
   ```
 
-* **Calibrated Fine-Tuned Evaluation (Coordinate-Ascent Biases + `1 -> 5` Merge):**
+* **Calibrated Fine-Tuned Evaluation (Marginal Matching `alpha=0.75` — Best Balanced Operating Point):**
+  ```bash
+  python eval_heads.py \
+    --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" \
+    --crf_penalty 2.0 \
+    --bias_mode marginal \
+    --alpha 0.75 \
+    --bias_path cache_data/calibrated_biases_v3.pkl \
+    --save_path evals/eval_heads_synth_ft_v3_marg075_report.txt \
+    --cm_dir cf_mats/confusion_matrices_synth_ft_v3_marg075
+  ```
+
+* **Calibrated Fine-Tuned Evaluation (Coordinate-Ascent Biases — Peak Macro-F1):**
   ```bash
   python eval_heads.py \
     --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" \
     --crf_penalty 2.0 \
     --bias_mode f1_ascent \
-    --merge_1_to_5 \
-    --save_path eval_heads_synth_ft_v3_calibrated_report.txt
+    --bias_path cache_data/calibrated_biases_v3.pkl \
+    --save_path evals/eval_heads_synth_ft_v3_f1_ascent_report.txt \
+    --cm_dir cf_mats/confusion_matrices_synth_ft_v3_f1_ascent
   ```
 
 ### 6.3 Compare Against Real-Only 1217 Baseline
 ```bash
 python evaluate_synth_vs_baseline.py \
-  --baseline eval_heads_report.txt \
-  --synth eval_heads_synth_ft_v3_report.txt \
-  --out eval_comparison_v3_summary.txt
+  --baseline evals/eval_heads_report.txt \
+  --synth evals/eval_heads_synth_ft_v3_oof_report.txt \
+  --out evals/eval_comparison_v3_summary.txt
 ```
 
 ### 6.4 Standard MIREX / WCSR Evaluation (Out-of-Fold HMM Decoding)
 ```bash
 python val_chordformer_head16.py "chordformer_head16_synth_ft_v3_s%d.best" full --n_jobs 12
 python test_for_all_mirex.py "output/output_chordformer_head16_synth_ft_v3_s%d.best_hmm_full/jam/"
-cp eval_results.txt eval_mirex_synth_ft_v3_results.txt
-cp eval_detailed_breakdown.txt eval_mirex_synth_ft_v3_breakdown.txt
-cp confusion_matrix.png confusion_matrix_synth_ft_v3.png
-cp confusion_matrix.pdf confusion_matrix_synth_ft_v3.pdf
+mv eval_results.txt evals/eval_mirex_synth_ft_v3_results.txt
+mv eval_detailed_breakdown.txt evals/eval_mirex_synth_ft_v3_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_synth_ft_v3.png
+mv confusion_matrix.pdf cf_mats/confusion_matrix_synth_ft_v3.pdf
 ```
+
+---
+
+## Output Directory Convention
+
+| Directory | Contents |
+| :--- | :--- |
+| `dataset/` | HDF5 feature & label datasets (`jams_*.h5d`, `synth_naturalistic_*.h5d`) |
+| `cache_data/` | Model checkpoints (`.sdict`), extractor caches (`CQTV2/`, `FrameCount/`), bias & logit caches (`.pkl`) |
+| `output/` | HMM-decoded `.lab` chord predictions per model (`output_<model>_hmm_<dict>/jam/`) |
+| `evals/` | All evaluation text reports (`eval_heads_*.txt`, `eval_mirex_*.txt`, `eval_bias_calibration_*.txt`, `eval_comparison_*.txt`) |
+| `cf_mats/` | All CSV confusion matrix directories (`confusion_matrices_*/`) and MIREX confusion matrix plots (`confusion_matrix_*.png/.pdf`) |
 
 ---
 
 ## Quick-Start Command Cheat Sheet (Spec 19 5k End-to-End)
 
 ```bash
+mkdir -p evals cf_mats
+
 # 1. Clear stale synthetic caches & rebuild storage (5,000 songs: 4,250 Pop/Rock + 750 Jazz)
 rm -rf cache_data/CQTV2/synth_naturalistic cache_data/FrameCount/source=cqt/synth_naturalistic data/synth_naturalistic_lab
 python convert_synth_labels.py --total_songs 5000 --pop_count 4250
@@ -331,9 +361,11 @@ python create_synth_storage.py --overwrite --num_songs 5000 --num_workers 16
 python pretrain_synthetic.py --total_songs 5000 --save_name chordformer_head16_synth_pretrain_v3 --no_load_checkpoint
 
 # 3. Stage 1.5: Zero-shot evaluation on all 1,217 real songs
-python eval_heads.py --model_pattern "chordformer_head16_synth_pretrain_v3.best" --crf_penalty 2.0 --tau 0.0 --save_path eval_heads_zeroshot_v3_report.txt --cm_dir confusion_matrices_zeroshot_v3
+python eval_heads.py --model_pattern "chordformer_head16_synth_pretrain_v3.best" --crf_penalty 2.0 --tau 0.0 --save_path evals/eval_heads_zeroshot_v3_report.txt --cm_dir cf_mats/confusion_matrices_zeroshot_v3
 python val_chordformer_head16.py "chordformer_head16_synth_pretrain_v3.best" full --n_jobs 12
 python test_for_all_mirex.py "output/output_chordformer_head16_synth_pretrain_v3.best_hmm_full/jam/"
+mv eval_results.txt evals/eval_mirex_zeroshot_v3_results.txt && mv eval_detailed_breakdown.txt evals/eval_mirex_zeroshot_v3_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_zeroshot_v3.png && mv confusion_matrix.pdf cf_mats/confusion_matrix_zeroshot_v3.pdf
 
 # 4. Stage 2: Real fine-tuning (0%-floor annealed replay + relaxed discriminative LR 0.4/0.7/1.0)
 python finetune_real_fold.py -1 \
@@ -344,9 +376,12 @@ python finetune_real_fold.py -1 \
   --val_metric loss --no_load_checkpoint
 
 # 5. Stage 3: Bias calibration, multi-head benchmark & MIREX/WCSR
-python calibrate_biases.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --cache_path cache_data/eval_test_cache_5folds_v3.pkl --recompute_cache --penalty 2.0 --save_report eval_bias_calibration_v3_report.txt
-python eval_heads.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --crf_penalty 2.0 --tau 0.0 --save_path eval_heads_synth_ft_v3_report.txt --cm_dir confusion_matrices_synth_ft_v3
-python evaluate_synth_vs_baseline.py --baseline eval_heads_report.txt --synth eval_heads_synth_ft_v3_report.txt --out eval_comparison_v3_summary.txt
+python calibrate_biases.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --cache_path cache_data/eval_test_cache_5folds_v3.pkl --recompute_cache --penalty 2.0 --bias_out cache_data/calibrated_biases_v3.pkl --save_report evals/eval_bias_calibration_v3_report.txt
+python eval_heads.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --crf_penalty 2.0 --tau 0.0 --save_path evals/eval_heads_synth_ft_v3_oof_report.txt --cm_dir cf_mats/confusion_matrices_synth_ft_v3_oof
+python eval_heads.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --crf_penalty 2.0 --bias_mode marginal --alpha 0.75 --bias_path cache_data/calibrated_biases_v3.pkl --save_path evals/eval_heads_synth_ft_v3_marg075_report.txt --cm_dir cf_mats/confusion_matrices_synth_ft_v3_marg075
+python evaluate_synth_vs_baseline.py --baseline evals/eval_heads_report.txt --synth evals/eval_heads_synth_ft_v3_oof_report.txt --out evals/eval_comparison_v3_summary.txt
 python val_chordformer_head16.py "chordformer_head16_synth_ft_v3_s%d.best" full --n_jobs 12
 python test_for_all_mirex.py "output/output_chordformer_head16_synth_ft_v3_s%d.best_hmm_full/jam/"
+mv eval_results.txt evals/eval_mirex_synth_ft_v3_results.txt && mv eval_detailed_breakdown.txt evals/eval_mirex_synth_ft_v3_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_synth_ft_v3.png && mv confusion_matrix.pdf cf_mats/confusion_matrix_synth_ft_v3.pdf
 ```
