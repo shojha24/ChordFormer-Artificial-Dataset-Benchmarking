@@ -171,7 +171,7 @@ python pretrain_synthetic.py \
   --batch_size 36 \
   --num_workers 8 \
   --total_songs 5000 \
-  --save_name chordformer_head16_synth_pretrain_v4 \
+  --save_name chordformer_head16_synth_pretrain_v5 \
   --no_load_checkpoint
 ```
 
@@ -191,21 +191,21 @@ Before fine-tuning, evaluate the single Stage 1 checkpoint zero-shot across all 
 ```bash
 mkdir -p evals cf_mats
 python eval_heads.py \
-  --model_pattern "chordformer_head16_synth_pretrain_v4.best" \
+  --model_pattern "chordformer_head16_synth_pretrain_v5.best" \
   --crf_penalty 2.0 \
   --tau 0.0 \
-  --save_path evals/eval_heads_zeroshot_v4_report.txt \
-  --cm_dir cf_mats/confusion_matrices_zeroshot_v4
+  --save_path evals/eval_heads_zeroshot_v5_report.txt \
+  --cm_dir cf_mats/confusion_matrices_zeroshot_v5
 ```
 
 ### 4.2 Zero-Shot HMM Decoding & MIREX / WCSR
 ```bash
-python val_chordformer_head16.py "chordformer_head16_synth_pretrain_v4.best" full --n_jobs 12
-python test_for_all_mirex.py "output/output_chordformer_head16_synth_pretrain_v4.best_hmm_full/jam/"
-mv eval_results.txt evals/eval_mirex_zeroshot_v4_results.txt
-mv eval_detailed_breakdown.txt evals/eval_mirex_zeroshot_v4_breakdown.txt
-mv confusion_matrix.png cf_mats/confusion_matrix_zeroshot_v4.png
-mv confusion_matrix.pdf cf_mats/confusion_matrix_zeroshot_v4.pdf
+python val_chordformer_head16.py "chordformer_head16_synth_pretrain_v5.best" full --n_jobs 12
+python test_for_all_mirex.py "output/output_chordformer_head16_synth_pretrain_v5.best_hmm_full/jam/"
+mv eval_results.txt evals/eval_mirex_zeroshot_v5_results.txt
+mv eval_detailed_breakdown.txt evals/eval_mirex_zeroshot_v5_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_zeroshot_v5.png
+mv confusion_matrix.pdf cf_mats/confusion_matrix_zeroshot_v5.pdf
 ```
 
 ---
@@ -230,8 +230,8 @@ Fine-tunes the Stage 1 pretrained model on real 1,217 cross-validation folds usi
 #### Test on Fold 0:
 ```bash
 python finetune_real_fold.py 0 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v4.best.sdict \
-  --save_prefix chordformer_head16_synth_ft_v4 \
+  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v5.best.sdict \
+  --save_prefix chordformer_head16_synth_ft_v5 \
   --val_metric loss \
   --replay_ratio 0.15 \
   --replay_floor 0.0 \
@@ -246,8 +246,8 @@ python finetune_real_fold.py 0 \
 #### Run All 5 Folds:
 ```bash
 python finetune_real_fold.py -1 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v4.best.sdict \
-  --save_prefix chordformer_head16_synth_ft_v4 \
+  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v5.best.sdict \
+  --save_prefix chordformer_head16_synth_ft_v5 \
   --val_metric loss \
   --replay_ratio 0.15 \
   --replay_floor 0.0 \
@@ -259,7 +259,7 @@ python finetune_real_fold.py -1 \
   --no_load_checkpoint
 ```
 
-* **Output Checkpoints:** `cache_data/chordformer_head16_synth_ft_v4_s0.best.sdict` ... `s4.best.sdict`.
+* **Output Checkpoints:** `cache_data/chordformer_head16_synth_ft_v5_s0.best.sdict` ... `s4.best.sdict`.
 
 ---
 
