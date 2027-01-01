@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISMIR 2027 Submission Plan &amp; MIR/Audio Non-Archival Workshop Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian · Academic/Technical Submission Strategy · Answer-first ISMIR 2027 hero · Top MIR/Audio Recommendations -> Verified ISMIR Policy -> MIR/Audio Non-Archival Table -> 2027 Deadline SVG -> Core MIR & SP Table -> Calendar Cluster SVG -> AI/MM/IR Table -> Sources · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp white (#FFFFFF) + Cobalt (#1D4ED8/#1E3A8A) + Teal (#0F766E/#115E59) · 0px radius · Hero ISMIR metric strip · 2 full-width inline SVG timelines · 3 open tables */
+
+:root {
+  --paper: #FFFFFF;
+  --band: #F4F6F8;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 56px var(--pad-x) 84px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+/* Header / Answer-first ISMIR Hero */
+header.hero {
+  grid-column: 1 / -1;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+h1 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(32px, 3.7vw, 46px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.deck {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 68ch;
+  margin: 0 0 28px;
+  text-wrap: pretty;
+}
+
+/* Open 3-column summary strip (0 cards) */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.summary-col {
+  min-width: 0;
+}
+
+.metric-num {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin: 0 0 6px;
+}
+
+.summary-col.teal .metric-num {
+  color: var(--accent-2-text);
+}
+
+.summary-col.neutral .metric-num {
+  color: var(--ink);
+}
+
+.metric-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.metric-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+}
+
+.full-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 48px var(--pad-x);
+  background: var(--band);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+h2 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+h3 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 24px 0 10px;
+}
+
+p {
+  margin: 0 0 16px;
+  color: var(--ink2);
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+/* Ranked recommendations strip (open hairlines, 0 cards) */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 28px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+
+.rec-item {
+  min-width: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.rec-rank {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+  margin: 0 0 6px;
+}
+
+.rec-item.teal .rec-rank {
+  color: var(--accent-2-text);
+}
+
+.rec-item h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.rec-item p {
+  font-size: 14.5px;
+  margin: 0;
+}
+
+/* Policy quotes */
+blockquote.policy-quote {
+  margin: 14px 0 18px;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--accent);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 66ch;
+}
+
+blockquote.callout {
+  margin: 28px 0 0;
+  padding: 6px 0 6px 22px;
+  border-left: 3px solid var(--accent);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+/* Figures & Inline SVG */
+figure {
+  margin: 28px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+  text-wrap: pretty;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+svg.chart .row-item {
+  transition: opacity 0.15s ease;
+}
+
+svg.chart:hover .row-item {
+  opacity: 0.45;
+}
+
+svg.chart .row-item:hover {
+  opacity: 1;
+}
+
+svg.chart .row-item:hover rect.bar {
+  filter: brightness(0.9);
+}
+
+/* Tables (max 3 total) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 175px;
+}
+
+.num-cell {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.status-open {
+  color: var(--accent-2-text);
+  font-weight: 600;
+}
+
+.status-closed {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.status-pending {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Split & 2-col open layouts */
+.split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+ul.clean-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean-list li {
+  position: relative;
+  padding: 10px 0 10px 18px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 15px;
+  color: var(--ink2);
+}
+
+ul.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 19px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+ul.clean-list li strong {
+  color: var(--ink);
+}
+
+/* Sources */
+ol.sources {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: src;
+  columns: 2;
+  column-gap: 40px;
+}
+
+ol.sources li {
+  counter-increment: src;
+  position: relative;
+  padding-left: 34px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink2);
+  break-inside: avoid;
+}
+
+ol.sources li::before {
+  content: counter(src, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+
+/* Official CFP & Mentoring Reference Blocks */
+.ref-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--mute);
+  margin: -6px 0 18px;
+}
+
+.faq-list {
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.faq-list dt {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 16px;
+}
+
+.faq-list dd {
+  margin: 6px 0 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 15px;
+  color: var(--ink2);
+}
+
+.anchor-nav {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  margin-top: 14px;
+  color: var(--mute);
+}
+
+.anchor-nav a {
+  margin-right: 16px;
+}
+
+@media screen and (max-width: 860px) {
+  .summary-strip,
+  .rec-grid,
+  .split-2 {
+    grid-template-columns: 1fr;
+  }
+  ol.sources {
+    columns: 1;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child), .summary-strip, .rec-grid, .split-2 { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+}
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <h1>ISMIR 2027 leads your archival plan, backed by MIR mentoring and audio-specific non-archival workshops</h1>
+    <p class="deck">As of December 30, 2026, no open MIR-specific non-archival workshop returns reviews before <a href="https://ismir2027.ismir.net/important-dates.html" target="_blank" rel="noopener noreferrer">ISMIR 2027's</a> March 9 abstract cutoff. Instead, use the <strong>New-to-ISMIR Paper Mentoring Program</strong> (signup February 12) for pre-submission MIR feedback, then target audio- and MIR-native non-archival venues—<strong>ICML ML for Audio</strong> (~April 30) and <strong>ISMIR 2027 LBD</strong> (~July)—for live demos of your synthetic dataset generation tool.</p>
+    <div class="summary-strip">
+      <div class="summary-col">
+        <p class="metric-num">Mar 9 / 16</p>
+        <p class="metric-title">Top archival target: ISMIR 2027</p>
+        <p class="metric-desc">Sep 6–10, 2027 at QMUL, London. Abstract locks CMT metadata Mar 9; 6+N full paper due Mar 16; decisions Jun 2; camera-ready Jun 23 (CC BY 4.0 open access).</p>
+      </div>
+      <div class="summary-col teal">
+        <p class="metric-num">Feb 12</p>
+        <p class="metric-title">Pre-ISMIR feedback: New-to-ISMIR</p>
+        <p class="metric-desc">Confirmed signup deadline for ISMIR 2027 mentoring (<code>ismir2027-newtoismir@ismir.net</code>). Pairs drafts with senior MIR mentors before Mar 9—zero double-blind risk.</p>
+      </div>
+      <div class="summary-col neutral">
+        <p class="metric-num">Apr 30 / Jul</p>
+        <p class="metric-title">MIR &amp; audio non-archival demos</p>
+        <p class="metric-desc">Expected ICML <em>ML for Audio</em> (~Apr 30, live demos) and ISMIR 2027 LBD (~Jul, 2+1 pp. + 5-min video) put your generator tool in front of genuine audio/ACR peers.</p>
+      </div>
+    </div>
+    <p class="anchor-nav">Jump to official text: <a href="#ismir-2027-cfp">ISMIR 2027 Call for Papers ↓</a> <a href="#new-to-ismir-2027">New-to-ISMIR 2027 Mentoring Program ↓</a></p>
+  </header>
+
+  <section class="sec-s">
+    <h2>Top MIR and audio-specific targets to pair with ISMIR 2027</h2>
+    <p class="measure">Early-2027 music/audio workshops (AAAI-27's EAIM and Audio-AAAI2; ICASSP 2027 satellite workshops) already closed in November–December 2026, ICLR 2027's OpenReview workshops are non-MIR, and open Jan–Feb audio conferences (AES, EUSIPCO, INTERSPEECH, NIME) are archival. That leaves four high-signal MIR and audio-specific targets tailored to your <strong>synthetic audio datasets</strong>, <strong>generation tool</strong>, and <strong>Automatic Chord Recognition (ACR)</strong> evaluation:</p>
+
+    <div class="rec-grid">
+      <div class="rec-item teal">
+        <p class="rec-rank">Pick 1 · Pre-ISMIR MIR feedback (Signup Feb 12, 2027)</p>
+        <h3><a href="https://www.degem.de/degem-news-fwd-ak-discourse-ismir-2027-1st-call-for-papers-new-to-ismir-programme/" target="_blank" rel="noopener noreferrer">New-to-ISMIR Paper Mentoring Program</a></h3>
+        <p><strong>Why target now:</strong> Confirmed for ISMIR 2027 with application (tentative title, author list, topics, and 200-word abstract) due <strong>February 12, 2027 (23:59 AoE)</strong>. Matches accepted mentees on <strong>Feb 22</strong> with a senior MIR mentor who provides confidential feedback by <strong>Mar 5</strong> (plus an optional second review cycle &amp; up to 1-hour meeting Mar 6–9) before Mar 9/16—with zero OpenReview exposure or double-blind risk. <em>Confirmed 2027 eligibility: first author has no prior ISMIR papers and no co-author has ever served as an ISMIR meta-reviewer.</em> (<a href="#new-to-ismir-2027">Full mentoring guidelines below ↓</a>)</p>
+      </div>
+
+      <div class="rec-item">
+        <p class="rec-rank">Pick 2 · Best audio-ML workshop &amp; live demo (~Apr 30)</p>
+        <h3><a href="https://mlforaudioworkshop.github.io/" target="_blank" rel="noopener noreferrer">Machine Learning for Audio</a> (expected @ ICML 2027)</h3>
+        <p><strong>Why target next:</strong> Ran at NeurIPS 2023 and ICML 2025–2026; explicitly non-archival (4-page extended abstracts) with a <strong>live demo session</strong> and reviewers from the audio/music ML community covering raw audio music generation, data augmentation, and acoustic classification. Because April 30 falls during ISMIR review (Mar 16–Jun 2), scope this submission to a standalone generation-tool or demo slice rather than the identical ACR manuscript.</p>
+      </div>
+
+      <div class="rec-item">
+        <p class="rec-rank">Pick 3 · Direct ACR community demo &amp; safety net (~Jul)</p>
+        <h3><a href="https://ismir2026.ismir.net/call-for-late-breaking-demo" target="_blank" rel="noopener noreferrer">ISMIR 2027 Late-Breaking &amp; Demo (LBD)</a></h3>
+        <p><strong>Why target after June 2:</strong> Opens after ISMIR main-track notifications (in 2026, July 31 after July 10 decisions) with a rolling ~75-paper cap. Accepts unrefereed, non-archival 2+1 page extended abstracts plus a 5-minute demo video—ideal for showcasing your synthetic audio generation tool live in London alongside an accepted paper, or as a backup if the main paper needs another cycle.</p>
+      </div>
+
+      <div class="rec-item teal">
+        <p class="rec-rank">Pick 4 · Late-2027 music-AI &amp; MIR follow-ups (~Sep / ~Nov)</p>
+        <h3>NeurIPS 2027 AI for Music Workshops &amp; DMRN+22</h3>
+        <p><strong>Why keep on radar:</strong> Genuine music-AI and MIR audiences later in 2027—both non-archival and completely clear of ISMIR's review window. Ideal for presenting dataset extensions, follow-up ACR benchmarks, or DIY tool demos in Europe (NeurIPS ~Sep deadline; London's DMRN+22 ~Nov 14 abstract).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec-s">
+    <h2>Verified ISMIR policy rules for pre-submission and concurrent workshops</h2>
+    <p class="measure">Based on the official <strong>ISMIR 2027 Call for Papers</strong> (<a href="#ismir-2027-cfp">full text below ↓</a>) and the <a href="https://ismir2026.ismir.net/authors/author-guidelines" target="_blank" rel="noopener noreferrer">ISMIR 2026 Author Guidelines</a> originality baseline, these verbatim rules govern workshop timing, preprints, and double-blind compliance:</p>
+
+    <blockquote class="policy-quote"><strong>Originality:</strong> "Papers must be original contributions. They cannot have been published elsewhere or currently submitted for publication anywhere else. All relevant work, including direct quotations from your own work, should be cited."</blockquote>
+    <blockquote class="policy-quote"><strong>Preprints &amp; Promotion:</strong> "To maintain the legitimacy for our double-blind review process, we strongly discourage authors from posting near duplicate manuscripts on public archives (technical reports, arXiv, etc.). In the same spirit, to protect our double-blind review process, authors need to make sure they do not promote their work in any way during the review process (social media, blog, mailing-list, etc.), since this may prevent preserving anonymity."</blockquote>
+
+    <div class="split-2">
+      <div>
+        <h3>Before &amp; during ISMIR review (Jan – Jun 2, 2027)</h3>
+        <ul class="clean-list">
+          <li><strong>New-to-ISMIR Mentoring (Feb 12):</strong> Officially sanctioned by ISMIR; drafts are <em>not</em> anonymized during mentoring and are shared confidentially with an assigned mentor (mentors are barred from sharing drafts with AI/LLMs, and both parties declare a COI on CMT).</li>
+          <li><strong>Concurrent workshops (Mar 16 – Jun 2):</strong> Submitting the <em>exact same</em> manuscript concurrently to an April/May workshop (such as ICML <em>ML for Audio</em> ~Apr 30) sits in a policy gray zone and risks an anonymity leak if accepted papers post publicly before June 2. Keep any concurrent workshop paper scoped to a distinct tool/demo slice, and verify the final ISMIR 2027 CFP once posted.</li>
+          <li><strong>No public preprints or promotion:</strong> Avoid arXiv uploads or social-media promotion of near-duplicate drafts until after June 2 decisions.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>After ISMIR decisions (post-Jun 2, 2027) &amp; formatting</h3>
+        <ul class="clean-list">
+          <li><strong>Post-decision workshops:</strong> Zero conflict—ISMIR 2027 LBD (~Jul), ISMIR satellite workshops, NeurIPS music-AI workshops (~Sep), and DMRN+22 (~Nov) are completely safe.</li>
+          <li><strong>ISMIR 2027 6+N format:</strong> 6 pages of scientific content (including figures/tables) + unlimited pages containing only references, a <strong>mandatory Ethics Statement</strong> (max 1 page, between Conclusion and Acknowledgements), and an <strong>optional Reproducibility Statement</strong> (max 1 paragraph). PDF supplementary files are discouraged; hallucinated AI references result in rejection.</li>
+          <li><strong>Tool &amp; dataset demos in ISMIR:</strong> Upload anonymized audio examples, code, and interactive HTML/demo videos as ISMIR Supplementary Material so ACR reviewers can inspect your synthetic generator directly.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec-s">
+    <h2>MIR and audio-specific non-archival workshops and feedback programs (2027)</h2>
+    <p class="measure">Strictly filtered to venues with genuine MIR, audio ML, or music-technology reviewers. Early-2027 music/audio workshops—<strong>EAIM 2027</strong>, <strong>CLIP 2027</strong>, and <strong>Audio-AAAI2</strong> at AAAI-27, plus <strong>ICASSP 2027</strong> satellite workshops—already closed submissions in Nov–Dec 2026; ICLR 2027's OpenReview workshops are excluded because none are MIR-focused.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Program / Workshop</th>
+            <th>Timing vs. ISMIR (Mar 9/16)</th>
+            <th>Submission / Key Dates</th>
+            <th>Archival Policy</th>
+            <th>Fit for Synthetic Audio Datasets + Tool + ACR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.degem.de/degem-news-fwd-ak-discourse-ismir-2027-1st-call-for-papers-new-to-ismir-programme/" target="_blank" rel="noopener noreferrer">New-to-ISMIR Mentoring</a><br><span style="font-weight:400;color:var(--accent-2-text);font-size:13px;">ISMIR 2027 · Confirmed</span></td>
+            <td><strong>Pre-ISMIR reviews</strong><br>(private draft feedback)</td>
+            <td class="num-cell">Apply: <strong>Feb 12</strong><br>Match: Feb 22 · Rev: Mar 5</td>
+            <td>Private mentorship (zero archival or anonymity risk)</td>
+            <td>Direct senior-MIR feedback on your full 6-page synthetic dataset + ACR draft before Mar 9 (subject to newcomer eligibility).</td>
+          </tr>
+          <tr>
+            <td><a href="https://mlforaudioworkshop.github.io/" target="_blank" rel="noopener noreferrer">Machine Learning for Audio</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Expected @ ICML 2027</span></td>
+            <td>During ISMIR review<br>(presents Aug 5–6, Rio)</td>
+            <td class="num-cell">~Apr 30 (est.)<br>(confirmed after Feb 26)</td>
+            <td>Explicitly non-archival (4p extended abs. + live demos)</td>
+            <td><strong>Best audio-ML match:</strong> raw audio music generation, data augmentation, acoustic classification &amp; live tool demos.</td>
+          </tr>
+          <tr>
+            <td><a href="https://ismir2026.ismir.net/call-for-late-breaking-demo" target="_blank" rel="noopener noreferrer">ISMIR 2027 LBD</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">London · Post-decisions</span></td>
+            <td><strong>Post-ISMIR decisions</strong><br>(presents Sep 6–10)</td>
+            <td class="num-cell">~Jul–Sep (est.)<br>(2026 opened Jul 31)</td>
+            <td>Unrefereed / non-archival (2+1 pp. + 5-min demo video)</td>
+            <td>Direct showcase for your <strong>synthetic audio generation tool</strong> in front of ACR researchers (rolling cap ~75 papers).</td>
+          </tr>
+          <tr>
+            <td><a href="https://ismir2027.ismir.net/" target="_blank" rel="noopener noreferrer">ISMIR 2027 Satellites</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">HAMR, WiMIR, WoRMS (TBD)</span></td>
+            <td>Post-ISMIR decisions<br>(Sep 2027, London)</td>
+            <td class="num-cell">TBD (watch Q1–Q2)</td>
+            <td>HAMR/WiMIR non-archival; check WoRMS/NLP4MusA</td>
+            <td>Community MIR workshops co-located with ISMIR 2027; note NLP4MusA historically publishes archival ACL Anthology (non-archival on request).</td>
+          </tr>
+          <tr>
+            <td><a href="https://neurips.cc/Conferences/FutureMeetings" target="_blank" rel="noopener noreferrer">NeurIPS 2027 Music Wks</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">AI for Music / Creative AI</span></td>
+            <td>Post-ISMIR<br>(presents Dec 2027, Europe)</td>
+            <td class="num-cell">~Sep 2027 (est.)</td>
+            <td>Non-archival (OpenReview)</td>
+            <td>High-prestige music-AI workshop audience for follow-up synthetic dataset evaluations or generative modeling extensions.</td>
+          </tr>
+          <tr>
+            <td>DMRN+22<br><span style="font-weight:400;color:var(--mute);font-size:13px;">London · Expected</span></td>
+            <td>Post-ISMIR<br>(presents Dec 2027)</td>
+            <td class="num-cell">~Nov 14 (est.)</td>
+            <td>Non-archival abstracts &amp; DIY demos</td>
+            <td>Free, fast-turnaround UK/European MIR workshop well-suited for dataset/tool demos and early follow-up work.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec-s">
+    <h2>Two archival submission waves anchor the wider 2027 MIR calendar</h2>
+    <p class="measure">Beyond ISMIR 2027 and its MIR/audio non-archival feeders, the broader archival 2027 MIR calendar splits into a January AI/IR wave (IJCAI, ACL, ICME, SIGIR, ICML, NIME, ICMR) and a February–April core MIR and audio signal processing wave led by AES AI in Audio (Feb 8), EUSIPCO (Feb 6), ISMIR (Mar 9/16), SMC (Mar 26), DAFx27 (Mar 31/Apr 4), RecSys (Apr 1/8), DLfM (Apr 9), and biennial WASPAA (Apr 14/21).</p>
+
+    <figure>
+      <div class="fig-title">New-to-ISMIR mentoring (Feb 12) leads directly into ISMIR 2027 (Mar 9/16) and the spring audio wave</div>
+      <svg class="chart" viewBox="0 0 720 455" width="100%" role="img" aria-label="Horizontal timeline of key open 2027 MIR conference, mentoring, and workshop submission deadlines from January to July 2027">
+        <!-- Legend -->
+        <rect x="175" y="6" width="12" height="12" fill="#1D4ED8"/>
+        <text x="193" y="17" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Core MIR &amp; Music</text>
+        <rect x="330" y="6" width="12" height="12" fill="#0F766E"/>
+        <text x="348" y="17" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Signal Proc. &amp; Audio</text>
+        <rect x="500" y="6" width="12" height="12" fill="#475569"/>
+        <text x="518" y="17" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">AI / MM / RecSys</text>
+
+        <!-- Month gridlines: Jan 1 = x 175, Aug 1 = x 595 (60px/month) -->
+        <line x1="175" y1="32" x2="175" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="235" y1="32" x2="235" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="295" y1="32" x2="295" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="355" y1="32" x2="355" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="415" y1="32" x2="415" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="475" y1="32" x2="475" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="535" y1="32" x2="535" y2="418" stroke="#CBD5E1" stroke-width="1"/>
+
+        <text x="175" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Jan</text>
+        <text x="235" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Feb</text>
+        <text x="295" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Mar</text>
+        <text x="355" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Apr</text>
+        <text x="415" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">May</text>
+        <text x="475" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Jun</text>
+        <text x="535" y="438" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Jul</text>
+
+        <!-- Rows (12 rows, 31px step starting y=42) -->
+        <g class="row-item">
+          <title>IJCAI 2027 (Arts &amp; Creativity Track): Abstract Jan 4, Paper Jan 11, 2027</title>
+          <text x="165" y="57" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">IJCAI 2027</text>
+          <rect class="bar" x="175" y="44" width="22" height="16" fill="#475569"/>
+          <text x="205" y="57" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Jan 4 / 11</text>
+        </g>
+
+        <g class="row-item">
+          <title>SIGIR &amp; ICML 2027: Abstracts Jan 14, Full Papers Jan 21–22, 2027</title>
+          <text x="165" y="88" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">SIGIR / ICML</text>
+          <rect class="bar" x="175" y="75" width="42" height="16" fill="#475569"/>
+          <text x="225" y="88" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Jan 14 / 21–22</text>
+        </g>
+
+        <g class="row-item">
+          <title>NIME 2027 (Jan 24/31) &amp; ICMR 2027 (Jan 31)</title>
+          <text x="165" y="119" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">NIME / ICMR</text>
+          <rect class="bar" x="175" y="106" width="60" height="16" fill="#1D4ED8"/>
+          <text x="243" y="119" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Jan 24 / 31</text>
+        </g>
+
+        <g class="row-item">
+          <title>AES Europe (Feb 1), EUSIPCO (Feb 6), AES AI in Audio (Feb 8), INTERSPEECH (Feb 9)</title>
+          <text x="165" y="150" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">EUSIPCO / AES AI</text>
+          <rect class="bar" x="175" y="137" width="76" height="16" fill="#0F766E"/>
+          <text x="259" y="150" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Feb 1–9</text>
+        </g>
+
+        <g class="row-item">
+          <title>New-to-ISMIR 2027 Paper Mentoring Signup: Feb 12, 2027 (private senior MIR review)</title>
+          <text x="165" y="181" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">New-to-ISMIR</text>
+          <rect class="bar" x="175" y="168" width="84" height="16" fill="#0F766E"/>
+          <text x="267" y="181" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" fill="#115E59">Feb 12 (mentoring signup)</text>
+        </g>
+
+        <g class="row-item">
+          <title>ISMIR 2027 (Top Archival Target): Abstract Mar 9, Full Paper Mar 16, 2027</title>
+          <text x="165" y="212" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">ISMIR 2027 (Target)</text>
+          <rect class="bar" x="175" y="199" width="150" height="16" fill="#1D4ED8"/>
+          <text x="333" y="212" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" fill="#1E3A8A">Mar 9 / 16</text>
+        </g>
+
+        <g class="row-item">
+          <title>SMC 2027 (Mar 26) &amp; AES Spatial 2027 (Mar 26)</title>
+          <text x="165" y="243" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">SMC / AES Spatial</text>
+          <rect class="bar" x="175" y="230" width="170" height="16" fill="#1D4ED8"/>
+          <text x="353" y="243" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Mar 26</text>
+        </g>
+
+        <g class="row-item">
+          <title>DAFx27: Registration Mar 31, Full Paper Apr 4, 2027</title>
+          <text x="165" y="274" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">DAFx27</text>
+          <rect class="bar" x="175" y="261" width="188" height="16" fill="#1D4ED8"/>
+          <text x="371" y="274" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Mar 31 / Apr 4</text>
+        </g>
+
+        <g class="row-item">
+          <title>ACM RecSys 2027: Abstract Apr 1, Paper Apr 8; DLfM 2027: Apr 9, 2027</title>
+          <text x="165" y="305" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">RecSys / DLfM</text>
+          <rect class="bar" x="175" y="292" width="198" height="16" fill="#475569"/>
+          <text x="381" y="305" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">Apr 1–9</text>
+        </g>
+
+        <g class="row-item">
+          <title>WASPAA 2027 (Biennial): Abstract Apr 14, Full Paper Apr 21, 2027</title>
+          <text x="165" y="336" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">WASPAA 2027</text>
+          <rect class="bar" x="175" y="323" width="222" height="16" fill="#0F766E"/>
+          <text x="405" y="336" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" fill="#115E59">Apr 14 / 21</text>
+        </g>
+
+        <g class="row-item">
+          <title>ICML ML for Audio Workshop (expected): Suggested deadline Apr 30, 2027</title>
+          <text x="165" y="367" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F766E">ICML ML for Audio</text>
+          <rect class="bar" x="175" y="354" width="240" height="16" fill="#0F766E"/>
+          <text x="423" y="367" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">~Apr 30 (est.)</text>
+        </g>
+
+        <g class="row-item">
+          <title>IEEE MMSP (May 14), DCASE Challenge &amp; IEEE IS2 (Jun 15), ISMIR LBD (~Jul), APSIPA (Jul 15)</title>
+          <text x="165" y="398" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">MMSP / DCASE / LBD</text>
+          <rect class="bar" x="175" y="385" width="388" height="16" fill="#0F766E"/>
+          <text x="571" y="398" font-family="IBM Plex Mono, monospace" font-size="13" fill="#334155">May 14 – Jul</text>
+        </g>
+      </svg>
+      <figcaption>Confirmed and suggested 2027 submission deadlines (AoE where specified) as of December 30, 2026.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec-s">
+    <h2>Core MIR, sound computing, and signal processing archival venues</h2>
+    <p class="measure">If you plan a follow-up archival paper—for example, extending your synthetic audio generator to spatial audio, audio effects, or broader audio signal processing benchmarks—<strong>WASPAA 2027</strong> (odd-year biennial, Levi, Finland), <strong>DAFx27</strong> (Cremona), <strong>SMC 2027</strong> (Torino), and <strong>AES AI in Audio 2027</strong> (San Jose) are the strongest open 2027 archival complements to ISMIR. Note that <strong>IWAENC</strong> is on an off-year in 2027 and <strong>ICASSP 2027</strong> already closed its main track (September 23, 2026) and satellite workshops (December 16, 2026).</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Venue</th>
+            <th>2027 Dates</th>
+            <th>Location</th>
+            <th>Deadlines</th>
+            <th>MIR Scope &amp; Proceedings</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://ismir2027.ismir.net/" target="_blank" rel="noopener noreferrer">ISMIR 2027</a><br><span style="font-weight:400;color:var(--accent-text);font-size:13px;">Primary Archival Target</span></td>
+            <td class="num-cell">Sep 6–10</td>
+            <td>London, UK (QMUL)</td>
+            <td>Abs: <strong>Mar 9, 2027</strong><br>Paper: <strong>Mar 16, 2027</strong></td>
+            <td>Core MIR: datasets, synthesis, harmony/chords (ACR), transcription. Open-access CC BY 4.0 (Zenodo/ISMIR).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://dlfm.info/" target="_blank" rel="noopener noreferrer">DLfM 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">ISMIR Satellite Conf.</span></td>
+            <td class="num-cell">Sep 11</td>
+            <td>Oxford, UK</td>
+            <td>CMT opens Jan 22<br>Paper: <strong>Apr 9, 2027</strong></td>
+            <td>Digital music libraries, symbolic corpora, metadata, computational musicology. Archival proceedings.</td>
+            <td><span class="status-open">Open Jan 22</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://waspaa.com/" target="_blank" rel="noopener noreferrer">WASPAA 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Biennial Flagship Wks</span></td>
+            <td class="num-cell">Sep 19–22</td>
+            <td>Levi, Finland</td>
+            <td>Abs: <strong>Apr 14, 2027</strong><br>Paper: <strong>Apr 21, 2027</strong></td>
+            <td>Core AASP TC: music SP, transcription, separation, singing, generative audio (4+1 pp.). <strong>IEEE Xplore</strong>.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://dafx27.deib.polimi.it/call-for-papers/" target="_blank" rel="noopener noreferrer">DAFx27</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conference</span></td>
+            <td class="num-cell">Aug 24–27</td>
+            <td>Cremona, Italy</td>
+            <td>Reg: <strong>Mar 31, 2027</strong><br>Paper: <strong>Apr 4, 2027</strong></td>
+            <td>Explicit MIR, source separation, ML for audio, spatial audio effects (8 pp., 1+1/2 review). Open-access proceedings.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://smc27.polito.it/call-for-papers/" target="_blank" rel="noopener noreferrer">SMC 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conference</span></td>
+            <td class="num-cell">Sep 27–29</td>
+            <td>Torino, Italy</td>
+            <td>Papers: <strong>Mar 26, 2027</strong></td>
+            <td>Explicit MIR track, sound/music SP, AI/ML for music, computational musicology. Open-access ISBN / Zenodo.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://aes.org/contributions/aes-ai-in-audio-conference-2027/" target="_blank" rel="noopener noreferrer">AES AI in Audio 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Specialized Conf.</span></td>
+            <td class="num-cell">Jun 11–13</td>
+            <td>San Jose, CA (in-person)</td>
+            <td>Papers &amp; Wks: <strong>Feb 8, 2027</strong></td>
+            <td>Neural synthesis, AI music/FX, stem generation, ML datasets/provenance, AI audio detection. <strong>AES E-Library</strong>.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://eusipco2027.de/" target="_blank" rel="noopener noreferrer">EUSIPCO 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conference</span></td>
+            <td class="num-cell">Aug 30–Sep 3</td>
+            <td>Darmstadt, Germany</td>
+            <td>Full Paper: <strong>Feb 6, 2027</strong></td>
+            <td>Explicit <em>ASMSP – Acoustic, Speech &amp; Music SP</em> track (hard 5-page limit). EURASIP / <strong>IEEE Xplore</strong>.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://aes.org/contributions/aes-europe-2027/" target="_blank" rel="noopener noreferrer">AES Europe 2027</a> &amp; <a href="https://aes.org/contributions/2027-aes-international-conference-on-spatial-immersive-audio/" target="_blank" rel="noopener noreferrer">AES Spatial</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Convention / Conf.</span></td>
+            <td class="num-cell">Apr 29–May 1<br>Sep 1–3</td>
+            <td>Amsterdam / Huddersfield</td>
+            <td>Europe: <strong>Feb 1, 2027</strong><br>Spatial: <strong>Mar 26, 2027</strong></td>
+            <td>AES Europe explicitly lists <em>Audio &amp; MIR</em> and generative AI in music; Spatial focuses on 3D/binaural audio. <strong>AES E-Library</strong>.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://www.nime2027.org/call/papers" target="_blank" rel="noopener noreferrer">NIME 2027</a> &amp; <a href="https://icmc2027-taiwan.pages.dev/" target="_blank" rel="noopener noreferrer">ICMC 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conferences</span></td>
+            <td class="num-cell">Jun 21–25<br>Jul 2–8</td>
+            <td>Paris / Taoyuan, Taiwan</td>
+            <td>NIME: <strong>Jan 24 / 31</strong><br>ICMC: <strong>Mar 2, 2027</strong></td>
+            <td>Interactive/AI musical instruments, gesture analysis, intelligent computer music. DOI / ICMA proceedings.</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://2027.aimusiccreativity.org/" target="_blank" rel="noopener noreferrer">AIMC 2027</a> &amp; <a href="https://audiomostly.com/2027/info/important-dates/" target="_blank" rel="noopener noreferrer">Audio Mostly</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Conferences</span></td>
+            <td class="num-cell">Aug 18–20<br>Jul 13–15</td>
+            <td>Montréal / Bristol, UK</td>
+            <td>AIMC: <strong>Feb 21–28</strong><br>AM: <strong>Mar 11, 2027</strong></td>
+            <td>AIMC: AI music creativity &amp; generative evaluation. Audio Mostly: sonic interaction (<strong>ACM DL</strong>, single-column template).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://conference-service.com/conferences/event/3003688.html" target="_blank" rel="noopener noreferrer">INTERSPEECH</a>, <a href="https://signalprocessingsociety.org/events/2027-ieee-international-workshop-multimedia-signal-processing-mmsp" target="_blank" rel="noopener noreferrer">MMSP</a> &amp; <a href="https://internetofsounds2027.ieee-internetofsounds.org/" target="_blank" rel="noopener noreferrer">IS2</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">SP / Audio Venues</span></td>
+            <td class="num-cell">Aug 29–Sep 2<br>Oct 6–8 / 27–29</td>
+            <td>São Paulo / Klagenfurt / Lugano</td>
+            <td>IS27: <strong>Feb 9</strong> · MMSP: <strong>May 14</strong> · IS2: <strong>Jun 15</strong></td>
+            <td>Singing voice &amp; audio representation (ISCA); multimedia/audio retrieval (IEEE Xplore); Internet of Sounds (IEEE Xplore).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://dcase.community/articles/call-for-task-proposals-for-dcase2027" target="_blank" rel="noopener noreferrer">DCASE 2027</a> &amp; <a href="https://www.apsipa2027.org/" target="_blank" rel="noopener noreferrer">APSIPA ASC</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Challenge / Conf.</span></td>
+            <td class="num-cell">Apr–Jun (Ch.)<br>Dec 5–8</td>
+            <td>Online (Wks TBD) / Penang</td>
+            <td>DCASE Ch.: <strong>Jun 15</strong><br>APSIPA: <strong>Jul 15, 2027</strong></td>
+            <td>Machine listening &amp; audio captioning/retrieval (DCASE/Zenodo); audio &amp; music SP tracks (APSIPA/IEEE).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://2027.ieeeicassp.org/call-for-papers/" target="_blank" rel="noopener noreferrer">ICASSP 2027</a> &amp; Closed Spring MIR<br><span style="font-weight:400;color:var(--mute);font-size:13px;">EvoMUSART, TENOR, MEC</span></td>
+            <td class="num-cell">Mar–Jun</td>
+            <td>Toronto, Mainz, Ghent, Rome</td>
+            <td>Main/Wks closed late 2026 (ICASSP journal: Jan 6)</td>
+            <td>Major early-2027 archival tracks already closed; EvoMUSART late-breaking abstracts TBD.</td>
+            <td><span class="status-closed">Closed</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="full-band">
+    <h2>Late August and September pack six major audio and MIR events into five weeks</h2>
+    <p class="measure">If your ISMIR 2027 paper is accepted, plan European travel around a five-week corridor: DAFx27 in Cremona (Aug 24–27), EUSIPCO in Darmstadt (Aug 30–Sep 3), ISMIR in London (Sep 6–10), DLfM in Oxford (Sep 11), WASPAA in Levi, Finland (Sep 19–22), and SMC in Torino (Sep 27–29). Watch for the three-way overlap on August 29–September 3 across INTERSPEECH, EUSIPCO, and AES Spatial Audio.</p>
+
+    <figure>
+      <div class="fig-title">ISMIR 2027 sits at the center of a five-week European MIR and audio cluster</div>
+      <svg class="chart" viewBox="0 0 720 385" width="100%" role="img" aria-label="2027 conference calendar from February to December showing event dates and the August-September cluster">
+        <rect x="448" y="34" width="66" height="312" fill="#1D4ED8" fill-opacity="0.08"/>
+        <text x="481" y="24" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500" fill="#1E3A8A">Aug 24–Sep 29 cluster</text>
+
+        <line x1="165" y1="34" x2="165" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="210" y1="34" x2="210" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="255" y1="34" x2="255" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="300" y1="34" x2="300" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="345" y1="34" x2="345" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="390" y1="34" x2="390" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="435" y1="34" x2="435" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="480" y1="34" x2="480" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="525" y1="34" x2="525" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="570" y1="34" x2="570" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="615" y1="34" x2="615" y2="346" stroke="#CBD5E1" stroke-width="1"/>
+
+        <text x="165" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Feb</text>
+        <text x="210" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Mar</text>
+        <text x="255" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Apr</text>
+        <text x="300" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">May</text>
+        <text x="345" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Jun</text>
+        <text x="390" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Jul</text>
+        <text x="435" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Aug</text>
+        <text x="480" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Sep</text>
+        <text x="525" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Oct</text>
+        <text x="570" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Nov</text>
+        <text x="615" y="368" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">Dec</text>
+
+        <g class="row-item">
+          <title>AAAI-27 Music/Audio Workshops (EAIM, CLIP, Audio-AAAI2): Feb 22–23, Montréal</title>
+          <text x="155" y="57" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">AAAI-27 Music Wks</text>
+          <rect class="bar" x="195" y="45" width="10" height="14" fill="#475569"/>
+          <text x="213" y="57" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Feb 22–23, Montréal</text>
+        </g>
+
+        <g class="row-item">
+          <title>AES Europe 2027 (Apr 29–May 1, Amsterdam)</title>
+          <text x="155" y="88" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">AES Europe 2027</text>
+          <rect class="bar" x="296" y="76" width="8" height="14" fill="#0F766E"/>
+          <text x="312" y="88" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Apr 29–May 1, Amsterdam</text>
+        </g>
+
+        <g class="row-item">
+          <title>ICASSP 2027: May 16–21, Toronto (WWW May 10–14, Dublin)</title>
+          <text x="155" y="119" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">ICASSP 2027</text>
+          <rect class="bar" x="322" y="107" width="10" height="14" fill="#0F766E"/>
+          <text x="340" y="119" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">May 16–21, Toronto</text>
+        </g>
+
+        <g class="row-item">
+          <title>AES AI in Audio (Jun 11–13, San Jose), NIME (Jun 21–25, Paris), Acoustics '27 (Jun 21–25, Brussels)</title>
+          <text x="155" y="150" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">AES AI / NIME</text>
+          <rect class="bar" x="360" y="138" width="23" height="14" fill="#1D4ED8"/>
+          <text x="391" y="150" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Jun 11–25, San Jose / Paris</text>
+        </g>
+
+        <g class="row-item">
+          <title>ICMC (Jul 2–8), Audio Mostly (Jul 13–15), ICML ML for Audio Wks (Aug 5–6, Rio)</title>
+          <text x="155" y="181" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">ICMC / AM / ICML</text>
+          <rect class="bar" x="392" y="169" width="52" height="14" fill="#475569"/>
+          <text x="452" y="181" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Jul 2–Aug 6</text>
+        </g>
+
+        <g class="row-item">
+          <title>AIMC (Aug 18–20, Montréal), RecSys (Aug 23–27, Honolulu), DAFx27 (Aug 24–27, Cremona)</title>
+          <text x="155" y="212" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">AIMC / RecSys / DAFx</text>
+          <rect class="bar" x="459" y="200" width="16" height="14" fill="#1D4ED8"/>
+          <text x="483" y="212" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Aug 18–27</text>
+        </g>
+
+        <g class="row-item">
+          <title>3-Way Overlap: INTERSPEECH (Aug 29–Sep 2), EUSIPCO (Aug 30–Sep 3), AES Spatial (Sep 1–3)</title>
+          <text x="155" y="243" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">EUSIPCO / INTERSP.</text>
+          <rect class="bar" x="476" y="231" width="11" height="14" fill="#0F766E"/>
+          <text x="495" y="243" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#115E59">Aug 29–Sep 3 (3-way overlap)</text>
+        </g>
+
+        <g class="row-item">
+          <title>ISMIR 2027 (Sep 6–10, London) + DLfM 2027 (Sep 11, Oxford)</title>
+          <text x="155" y="274" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">ISMIR 2027 + DLfM</text>
+          <rect class="bar" x="488" y="262" width="11" height="14" fill="#1D4ED8"/>
+          <text x="507" y="274" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">Sep 6–11, London &amp; Oxford</text>
+        </g>
+
+        <g class="row-item">
+          <title>WASPAA 2027 (Sep 19–22, Levi, Finland) &amp; SMC 2027 (Sep 27–29, Torino, Italy)</title>
+          <text x="155" y="305" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">WASPAA / SMC</text>
+          <rect class="bar" x="507" y="293" width="17" height="14" fill="#0F766E"/>
+          <text x="532" y="305" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Sep 19–29, Finland / Italy</text>
+        </g>
+
+        <g class="row-item">
+          <title>MMSP (Oct 6–8), IS2 (Oct 27–29), ACM MM (Nov 8–12), AIMS (Dec 1–3), NeurIPS/DMRN (Dec)</title>
+          <text x="155" y="336" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#0F172A">MMSP / ACM MM / Dec</text>
+          <rect class="bar" x="533" y="324" width="96" height="14" fill="#475569"/>
+          <text x="637" y="336" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#334155">Oct–Dec</text>
+        </g>
+      </svg>
+      <figcaption>2027 conference dates across core MIR, signal processing, and adjacent AI/MM venues.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec-s">
+    <h2>Adjacent AI, multimedia, recommender systems, and IR archival venues</h2>
+    <p class="measure">For broader ML, multimedia retrieval, or dataset-benchmark archival extensions later in 2027, watch <a href="https://2027.acmmm.org/" target="_blank" rel="noopener noreferrer">ACM Multimedia 2027</a> (~April deadline), <a href="https://recsys.acm.org/recsys27/call/" target="_blank" rel="noopener noreferrer">ACM RecSys 2027</a> (April 1/8, with expected MuRS workshop), and <a href="https://neurips.cc/Conferences/FutureMeetings" target="_blank" rel="noopener noreferrer">NeurIPS 2027</a> (~May deadline, including Datasets &amp; Benchmarks and Creative AI tracks).</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Venue</th>
+            <th>2027 Dates</th>
+            <th>Location</th>
+            <th>Deadlines</th>
+            <th>MIR Scope &amp; Proceedings</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://2027.acmmm.org/" target="_blank" rel="noopener noreferrer">ACM MM 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conference</span></td>
+            <td class="num-cell">Nov 8–12</td>
+            <td>Hong Kong SAR, China</td>
+            <td>TBD (hist. ~Apr 2027)</td>
+            <td>Audio/music analysis, multimodal MIR, music-video understanding &amp; workshops. <strong>ACM DL</strong>.</td>
+            <td><span class="status-pending">CFP pending</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://recsys.acm.org/recsys27/" target="_blank" rel="noopener noreferrer">ACM RecSys 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship + exp. MuRS</span></td>
+            <td class="num-cell">Aug 23–27</td>
+            <td>Honolulu, HI, USA</td>
+            <td>Abs: <strong>Apr 1</strong> · Paper: <strong>Apr 8</strong></td>
+            <td>Music recommendation (8p long / 4p short); expected MuRS satellite workshop. <strong>ACM DL</strong>.</td>
+            <td><span class="status-open">Open Mar 1</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://icml.cc/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">ICML 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship Conference</span></td>
+            <td class="num-cell">Jul 31–Aug 6</td>
+            <td>Rio de Janeiro, Brazil</td>
+            <td>Abs: <strong>Jan 14</strong> · Paper: <strong>Jan 22</strong><br>Wks prop.: Jan 29</td>
+            <td>Audio/music representation &amp; generation (PMLR); expected <em>ML for Audio</em> workshop (~Apr 30).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://neurips.cc/Conferences/FutureMeetings" target="_blank" rel="noopener noreferrer">NeurIPS 2027</a> &amp; <a href="https://www.conferencedeadlines.com/conference/cikm" target="_blank" rel="noopener noreferrer">CIKM 2027</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">Flagship / IR Conf.</span></td>
+            <td class="num-cell">Dec (est.)<br>Nov 1–5</td>
+            <td>Europe / Sydney</td>
+            <td>TBD (hist. ~May 2027)</td>
+            <td>NeurIPS: Datasets &amp; Benchmarks, Creative AI, AI for Music workshops. CIKM: music IR (ACM DL).</td>
+            <td><span class="status-pending">CFP pending</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://sigir2027.org/" target="_blank" rel="noopener noreferrer">SIGIR</a>, <a href="https://www.icmr2027.org/cfc" target="_blank" rel="noopener noreferrer">ICMR</a> &amp; <a href="https://ieee-cas.org/event/conference/2027-ieee-international-conference-multimedia-expo-icme" target="_blank" rel="noopener noreferrer">ICME</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">IR / Multimedia</span></td>
+            <td class="num-cell">Jun–Jul</td>
+            <td>Singapore / Xiamen / San Jose</td>
+            <td>ICME: <strong>Jan 10</strong> · SIGIR: <strong>Jan 14/21</strong> · ICMR: <strong>Jan 31</strong></td>
+            <td>Audio/multimodal retrieval, search &amp; generation. <strong>ACM DL</strong> (SIGIR, ICMR) / <strong>IEEE Xplore</strong> (ICME).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://2027.ijcai.org/" target="_blank" rel="noopener noreferrer">IJCAI</a>, <a href="https://iccv.thecvf.com/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">ICCV</a>, <a href="https://2027.aclweb.org/" target="_blank" rel="noopener noreferrer">ACL</a> &amp; <a href="https://2027.emnlp.org/" target="_blank" rel="noopener noreferrer">EMNLP</a><br><span style="font-weight:400;color:var(--mute);font-size:13px;">AI / Vision / NLP</span></td>
+            <td class="num-cell">Aug–Nov</td>
+            <td>Kyoto / HK / Mexico</td>
+            <td>IJCAI/ACL: <strong>Jan 4</strong> · ICCV: <strong>Mar 4/11</strong> · EMNLP: <strong>Apr 5</strong></td>
+            <td>IJCAI Arts &amp; Creativity track; audio-visual (ICCV); symbolic music &amp; audio-language (ACL/EMNLP).</td>
+            <td><span class="status-open">Open</span></td>
+          </tr>
+          <tr>
+            <td><a href="https://aaai.org/conference/aaai/aaai-27/workshop-program/" target="_blank" rel="noopener noreferrer">AAAI-27 Music Wks</a> &amp; Closed Early-2027<br><span style="font-weight:400;color:var(--mute);font-size:13px;">EAIM, CLIP, Audio-AAAI2</span></td>
+            <td class="num-cell">Feb 22–23</td>
+            <td>Montréal, Canada</td>
+            <td>Submissions closed Nov–Dec 2026</td>
+            <td>Three confirmed music/audio workshops open for attendance only; CVPR/WWW/ICLR main tracks also closed.</td>
+            <td><span class="status-closed">Attend only</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <blockquote class="callout">Cleanest execution plan for synthetic audio datasets + ACR: apply to New-to-ISMIR Mentoring by February 12 (if eligible), focus 100% on your 6-page ISMIR 2027 submission for March 9/16 with anonymized tool demos, and showcase your generator live at ICML ML for Audio (~April 30) or ISMIR LBD (~July).</blockquote>
+  </section>
+
+
+  <section class="sec-s" id="ismir-2027-cfp">
+    <h2>ISMIR 2027 · London — Official Call for Papers</h2>
+    <p class="ref-meta">6–10 September 2027 · London, United Kingdom · All deadlines Anywhere on Earth (AoE)</p>
+    <p class="measure">ISMIR 2027 welcomes contributions in all the areas related to Music Information Retrieval (MIR) and its applications, including computational music analysis, processing, generation, algorithms, and their evaluation. ISMIR is a truly interdisciplinary community, which fosters collaboration between researchers, developers, educators, librarians, students, and professionals from the disciplines involved in MIR, such as musicology, cognitive science, library and information science, computer science, electrical engineering, and many others. ISMIR 2027 will foster the discussion and exchange of ideas among diverse attendees in an inclusive environment, with special attention to new topics and emerging problems.</p>
+
+    <div class="split-2">
+      <div>
+        <h3>Important Dates (AoE)</h3>
+        <ul class="clean-list">
+          <li><strong>Abstract submission:</strong> 9 March 2027</li>
+          <li><strong>Full paper submission:</strong> 16 March 2027</li>
+          <li><strong>Acceptance notification:</strong> 2 June 2027</li>
+          <li><strong>Camera-ready upload:</strong> 23 June 2027</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Submission Portal &amp; Contact</h3>
+        <ul class="clean-list">
+          <li><strong>CMT Portal:</strong> Paper submissions will use Microsoft CMT (link to be posted on <a href="https://ismir2027.ismir.net/" target="_blank" rel="noopener noreferrer">ismir2027.ismir.net</a>). Authors will need a CMT account (see the CMT account creation guide and paper submission instructions).</li>
+          <li><strong>CMT Acknowledgment:</strong> The Microsoft CMT service was used for managing the peer-reviewing process for this conference. This service was provided for free by Microsoft and they bore all expenses, including costs for Azure cloud services as well as for software development and support.</li>
+          <li><strong>Hybrid Conference Format:</strong> ISMIR 2027 will be organized in a hybrid format enabling both in-person and online participation. In-person participation is highly encouraged (with support for visa issues, financial support, and other barriers); remote presenters must attend online the specified session of the in-person program to which their paper is assigned.</li>
+          <li><strong>Official Contacts:</strong> Paper submissions: <code>ismir2027-papers@ismir.net</code> · New-to-ISMIR: <code>ismir2027-newtoismir@ismir.net</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;">Official Topics (11 Subject Areas)</h3>
+    <p class="measure">Relevant topics for ISMIR 2027 include, but are not limited to (authors select from these subject areas at abstract submission):</p>
+    <ul class="clean-list">
+      <li><strong>MIR signals and data fundamentals:</strong> music signal processing; symbolic music processing; metadata, tags, linked data, and semantic web; lyrics and other textual data; web mining, and natural language processing.</li>
+      <li><strong>Musical features and properties:</strong> melody and motives; <em>harmony, chords and tonality</em>; rhythm, beat, tempo; structure, segmentation, and form; representations of music; timbre, instrumentation, and singing voice; musical style and genre; musical affect, emotion and mood; expression and performative aspects of music.</li>
+      <li><strong>Analysis tasks:</strong> sound source separation; music transcription and annotation; optical music recognition; alignment, synchronization, and score following; music summarization; fingerprinting; automatic classification; indexing and querying; pattern matching and detection; similarity metrics.</li>
+      <li><strong>Generative tasks:</strong> <em>music and audio synthesis</em>; transformations; interactions; real-time considerations; evaluation metrics; qualitative evaluations; artistically-inspired generative tasks.</li>
+      <li><strong>Foundation models and multimodal MIR:</strong> music foundation models; music/audio LLMs; audio-language models; multimodal music representation learning.</li>
+      <li><strong>Evaluation, datasets, and reproducibility:</strong> evaluation methodology; evaluation metrics; <em>novel datasets and use cases</em>; annotation protocols; reproducibility.</li>
+      <li><strong>Responsibility and Ethics in MIR:</strong> philosophical and methodological foundations; legal and societal aspects of MIR; ethical issues related to designing and implementing MIR tools and technologies.</li>
+      <li><strong>Cognitive and human-centered MIR:</strong> perception and cognition; behavioral and physiological responses; user/listener modeling; human-computer interaction; music interfaces and services; personalization; user/human-centred evaluation.</li>
+      <li><strong>Computational music theory and musicology:</strong> mathematical music theory; systematic musicology; digital musicology; digital ethnomusicology.</li>
+      <li><strong>Creativity and creative applications:</strong> tools for artists and makers; creative practice involving MIR or generative technology; human-AI co-creativity; creativity and cognition; creativity and learning; computational creativity; music composition, performance, and production.</li>
+      <li><strong>Applications:</strong> digital libraries and archives; music retrieval systems; music recommendation and playlist generation; music and health, well-being and therapy; music training and education; music videos, multimodal music systems; gaming, augmented/virtual reality; music heritage and preservation; business and marketing.</li>
+    </ul>
+
+    <div class="split-2">
+      <div>
+        <h3>Selection Process</h3>
+        <ul class="clean-list">
+          <li><strong>Full Paper Review:</strong> Reviewed by at least three reviewers and a program committee member (meta-reviewer) who oversees the process and writes a meta-review with a recommendation. The Scientific Program Chairs make the final decision based on that recommendation.</li>
+          <li><strong>Double-blind review:</strong> Authors must not know reviewer names and reviewers must not know author names. Violation (e.g., disclosing one's identity in a submission) may result in desk rejection.</li>
+          <li><strong>Preprints:</strong> Posting near-duplicate manuscripts on public archives (technical reports, arXiv, etc.) is strongly discouraged, and authors must not promote their work in any way during the review process (social media, blog, mailing-list, etc.) to preserve anonymity.</li>
+          <li><strong>Evaluation Criteria:</strong> Scholarly/scientific quality, novelty of the paper, reusable insights, readability and paper organization, potential to generate discourse, and relevance of the topic to ISMIR. Papers proposing brave new ideas are valued; reading the reviewer guidelines beforehand is recommended.</li>
+          <li><strong>Presenting Authors:</strong> At least one author of each accepted paper must register before the author registration deadline (to be announced shortly), or the paper is automatically withdrawn from the proceedings and program.</li>
+          <li><strong>Publication:</strong> Accepted papers are published on the conference website and on an open access repository under a Creative Commons Attribution 4.0 International License (CC BY 4.0).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Submission Requirements</h3>
+        <ul class="clean-list">
+          <li><strong>Subject Area &amp; Paper Format:</strong> Choose from the 11 subject areas at abstract submission. Format using the official ISMIR 2027 templates (Overleaf, LaTeX, or Word) and submit as PDF with all fonts embedded; manipulating template margins or font sizes may result in rejection without review.</li>
+          <li><strong>Paper Length (6+N):</strong> 6 pages of scientific content (including figures and tables) plus any number of additional pages containing <em>only</em> references, a <strong>mandatory Ethics Statement</strong> (max 1 page), and an <strong>optional Reproducibility Statement</strong> (max 1 paragraph). Overlength or non-conforming papers are rejected without review. Acknowledgements may be added in the optional pages for camera-ready.</li>
+          <li><strong>Mandatory Ethics Statement:</strong> Placed between Conclusion and Acknowledgements (max 1 page, excluded from 6-page limit) addressing known or anticipated consequences—human participants, dataset release practices, harmful insights/methods/applications, conflicts of interest/sponsorship, discrimination/bias/fairness, privacy/security, legal compliance, and research integrity.</li>
+          <li><strong>Research involving human participants:</strong> Follow institutional protocols (e.g., IRB, REC) when direct human interaction occurs; if low-risk/exempt or no formal process exists, still describe the ethical manner in which the work was conducted.</li>
+          <li><strong>Optional Reproducibility Statement:</strong> Strongly encouraged after the Ethics Statement (max 1 paragraph, excluded from 6-page limit); reference parts of the main paper and supplementary materials supporting reproducibility rather than detailing reproduction steps directly.</li>
+          <li><strong>Accessibility:</strong> Alt text is encouraged (via Adobe Acrobat or Microsoft Word), along with colorblind-friendly plot palettes—for Matplotlib, <code>plt.style.use('tableau-colorblind10')</code> or <code>plt.style.use('petroff10')</code>.</li>
+          <li><strong>Anonymity of Authors:</strong> Omit author names under the title; avoid phrases like "our previous work"; remove identifying acknowledgments (co-workers, grant IDs); audit supplementary materials and avoid links to identifying websites.</li>
+          <li><strong>Supplementary &amp; External Materials:</strong> Anonymized audio samples, demo videos, self-contained HTML pages, and code may be uploaded as Supplementary Material (PDF supplementary files are discouraged). If the paper promises code, dataset, or material release upon acceptance, community research ethics require fulfilling that promise.</li>
+          <li><strong>AI Usage Policy:</strong> Continuing ISMIR 2026's policy, authors may use AI but remain responsible for accuracy and originality. <strong>Papers with hallucinated references will be rejected.</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec-s" id="new-to-ismir-2027">
+    <h2>New-to-ISMIR 2027 Paper Mentoring Program</h2>
+    <p class="ref-meta">Apply by 12 February 2027 · All deadlines 23:59 Anywhere on Earth (AoE) · Contact: ismir2027-newtoismir@ismir.net</p>
+    <p class="measure">The New-to-ISMIR Paper Mentoring Program supports individuals new to the ISMIR conference—whether early-stage MIR researchers or scholars from allied fields interested in submitting to ISMIR—by offering focused reviews and constructive feedback on advanced-stage ISMIR paper drafts. Mentees share their draft with senior members of the ISMIR community (mentors) to refine their work before submission to ISMIR 2027. Following the 2022–2026 editions, the 2027 edition is closely aligned with the ISMIR 2027 paper submission deadlines.</p>
+
+    <div class="split-2">
+      <div>
+        <h3>Important Dates (23:59 AoE)</h3>
+        <ul class="clean-list">
+          <li><strong>February 12, 2027:</strong> Mentorship application (tentative abstract &amp; topics) and mentor sign-up deadline</li>
+          <li><strong>February 22, 2027:</strong> Accepted mentees notification; mentors and mentees matched and introduced</li>
+          <li><strong>March 5, 2027:</strong> Mentors provide their review and feedback</li>
+          <li><strong>March 6–9, 2027:</strong> Further discussions / second review iteration (optional)</li>
+          <li><strong>March 9, 2027:</strong> ISMIR 2027 abstract submission deadline</li>
+          <li><strong>March 16, 2027:</strong> ISMIR 2027 full paper submission deadline</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Eligibility &amp; Submission Guidelines</h3>
+        <ul class="clean-list">
+          <li><strong>Topic alignment:</strong> Planning a submission to an ISMIR conference on a topic aligned with ISMIR 2027.</li>
+          <li><strong>First-author newcomer rule:</strong> The proposed first author has <strong>no previously published papers</strong> in ISMIR conferences.</li>
+          <li><strong>Co-author rule:</strong> None of the proposed co-authors have <strong>ever been meta-reviewers</strong> for ISMIR conferences.</li>
+          <li><strong>Application requirements:</strong> Submit via the official Newcomer application form with a tentative title, author list, topics, and a <strong>200-word abstract</strong>.</li>
+          <li><strong>Draft rules (Non-anonymized):</strong> Submit an advanced-stage draft strictly following ISMIR 2027 CFP guidelines, with one exception: <strong>papers should NOT be anonymized</strong> during mentoring since the program is not anonymous. Incomplete drafts or submissions deviating from guidelines will not be accepted.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;">Important Features of the Program</h3>
+    <ul class="clean-list">
+      <li><strong>Focused pre-submission review:</strong> Encourages early-stage researchers or scholars from allied fields to share advanced-stage work-in-progress ISMIR drafts with senior MIR mentors for constructive feedback on ISMIR suitability and paper quality.</li>
+      <li><strong>Two review cycles + 1-hour meeting:</strong> Each mentee paper is assigned a mentor who maintains confidentiality of discussions and unpublished work, is available for <strong>up to two cycles of review/feedback</strong> on revisions, and up to <strong>one discussion meeting (up to an hour)</strong>.</li>
+      <li><strong>Revision &amp; follow-up cycle:</strong> Mentees receive an initial review cycle and are encouraged to participate in a second cycle after revising based on mentor suggestions, providing additional context to enable comprehensive feedback.</li>
+      <li><strong>Standard peer review &amp; Conflict of Interest (COI):</strong> Mentored papers undergo the exact same peer-review process as all other ISMIR 2027 submissions without exception. Both mentors and mentees must clearly declare conflicts of interest upon submission to protect double-blind review.</li>
+      <li><strong>Capacity limits:</strong> Limited number of papers supported due to organizational capacity and mentor availability; if oversubscribed, applications are prioritized considering authors' needs.</li>
+      <li><strong>Strict AI ban for mentors:</strong> In line with ISMIR reviewer policy, mentors must <strong>not</strong> share mentee papers, code, or other materials with AI tools or LLMs, and must <strong>not</strong> use AI tools to draft or edit their feedback.</li>
+    </ul>
+
+    <h3 style="margin-top:28px;">Mentoring Program Topics (10 Categories)</h3>
+    <p class="measure">Papers submitted to New-to-ISMIR should align closely with ISMIR 2027 topics, including:</p>
+    <ul class="clean-list">
+      <li><strong>MIR data fundamentals:</strong> music signal processing; symbolic music processing; metadata, tags, linked data, and semantic web; lyrics and other textual data; web mining, and natural language processing; multimodality.</li>
+      <li><strong>Musical features and properties:</strong> melody and motives; harmony, chords and tonality; rhythm, beat, tempo; structure, segmentation, and form; representations of music; representation learning; timbre, instrumentation, and singing voice; musical style and genre; musical affect, emotion and mood; expression and performative aspects of music.</li>
+      <li><strong>Analysis tasks:</strong> sound source separation; music transcription and annotation; optical music recognition; alignment, synchronization, and score following; music summarization; fingerprinting; automatic classification; indexing and querying; pattern matching and detection; similarity metrics.</li>
+      <li><strong>Generative tasks:</strong> music and audio synthesis; transformations; interactions; real-time considerations; evaluation metrics; qualitative evaluations; artistically-inspired generative tasks.</li>
+      <li><strong>Evaluation, datasets, and reproducibility:</strong> evaluation methodology; evaluation metrics; novel datasets and use cases; annotation protocols; reproducibility.</li>
+      <li><strong>Responsibility and Ethics in MIR:</strong> philosophical and methodological foundations; legal and societal aspects of MIR; ethical issues related to designing and implementing MIR tools and technologies.</li>
+      <li><strong>Cognitive and user-centered MIR:</strong> perception and cognition; user behavioral and physiological responses; user modeling; human-computer interaction; music interfaces and services; personalization; user-centered evaluation.</li>
+      <li><strong>Computational musicology:</strong> mathematical music theory; systematic musicology; digital musicology; computational ethnomusicology; computational music theory and musicology.</li>
+      <li><strong>Creativity:</strong> tools for artists, creative practice involving MIR or generative technology, human-AI co-creativity, creativity and cognition; creativity and learning; computational creativity.</li>
+      <li><strong>Applications:</strong> digital libraries and archives; music retrieval systems; music recommendation and playlist generation; music and health, well-being and therapy; music training and education; robotics; music composition, performance, and production; music videos, multimodal music systems; gaming, augmented/virtual reality; music heritage and preservation; business and marketing.</li>
+    </ul>
+
+    <h3 style="margin-top:28px;">Frequently Asked Questions</h3>
+    <dl class="faq-list">
+      <dt>How many papers are supported in the program in 2027? Is there a chance that my application for mentorship might not be accommodated?</dt>
+      <dd>The number of papers supported is limited by organizational capacity and mentor availability, so not all applications may be accommodated if requests exceed capacity. Authors will be notified regarding acceptance of their applications (Feb 22, 2027) before submitting full paper drafts to the program.</dd>
+
+      <dt>Who will be my mentor if I apply to the program?</dt>
+      <dd>Invited senior members from the MIR community volunteer as mentors. Mentors and mentees are matched based on the paper topics selected during submission and introduced to each other (senior researchers wishing to volunteer can register via the Mentor sign-up form by Feb 12, 2027).</dd>
+
+      <dt>If I incorporate all feedback from the mentor into my paper, will my paper be accepted for publication in the ISMIR conference? Is there a different review process for the mentored papers?</dt>
+      <dd>All mentored papers go through the exact same peer-review process as all other papers submitted to an ISMIR conference. There is no assurance that a mentored paper will be accepted to the conference. For further questions, contact <code>ismir2027-newtoismir@ismir.net</code>.</dd>
+    </dl>
+  </section>
+
+  <section class="sec-s">
+    <h2>Sources</h2>
+    <ol class="sources">
+      <li><a href="https://ismir2027.ismir.net/important-dates.html" target="_blank" rel="noopener noreferrer">ISMIR 2027 — Important Dates (Queen Mary University of London)</a></li>
+      <li><a href="https://www.degem.de/degem-news-fwd-ak-discourse-ismir-2027-1st-call-for-papers-new-to-ismir-programme/" target="_blank" rel="noopener noreferrer">ISMIR 2027 — 1st Call for Papers &amp; New-to-ISMIR Programme (Feb 12 Signup)</a></li>
+      <li><a href="https://ismir2027.ismir.net/author-guidelines.html" target="_blank" rel="noopener noreferrer">ISMIR 2027 — Author Guidelines Status Page</a></li>
+      <li><a href="https://ismir2026.ismir.net/authors/author-guidelines" target="_blank" rel="noopener noreferrer">ISMIR 2026 — Official Author Guidelines (Originality, Preprints, Double-Blind, 6+N)</a></li>
+      <li><a href="https://ismir2026.ismir.net/mentoring" target="_blank" rel="noopener noreferrer">ISMIR 2026 — New-to-ISMIR Paper Mentoring Program Eligibility &amp; Schedule</a></li>
+      <li><a href="https://ismir2026.ismir.net/call-for-late-breaking-demo" target="_blank" rel="noopener noreferrer">ISMIR 2026 — Call for Late-Breaking Demos (LBD)</a></li>
+      <li><a href="https://mlforaudioworkshop.github.io/" target="_blank" rel="noopener noreferrer">Machine Learning for Audio Workshop (ICML 2026 / NeurIPS 2023 / ICML 2025)</a></li>
+      <li><a href="https://icml.cc/Conferences/2027/Dates" target="_blank" rel="noopener noreferrer">ICML 2027 — Important Dates &amp; Workshop Calls</a></li>
+      <li><a href="https://openreview.net/group?id=ICLR.cc/2027/Workshop" target="_blank" rel="noopener noreferrer">ICLR 2027 — OpenReview Accepted Workshops Directory (verified no MIR workshops)</a></li>
+      <li><a href="https://dlfm.info/" target="_blank" rel="noopener noreferrer">DLfM 2027 — Digital Libraries for Musicology (Oxford)</a></li>
+      <li><a href="https://waspaa.com/" target="_blank" rel="noopener noreferrer">WASPAA 2027 — IEEE Workshop on Applications of Signal Processing to Audio and Acoustics</a></li>
+      <li><a href="https://dafx27.deib.polimi.it/call-for-papers/" target="_blank" rel="noopener noreferrer">DAFx27 — 30th International Conference on Digital Audio Effects</a></li>
+      <li><a href="https://leonardo.info/opportunity/24th-sound-and-music-computing-conference-smc-2027" target="_blank" rel="noopener noreferrer">SMC 2027 — 24th Sound and Music Computing Conference CFP</a></li>
+      <li><a href="https://aes.org/contributions/aes-ai-in-audio-conference-2027/" target="_blank" rel="noopener noreferrer">2027 AES International Conference on AI in Audio CFP</a></li>
+      <li><a href="https://eusipco2027.de/conference-papers/" target="_blank" rel="noopener noreferrer">EUSIPCO 2027 — Conference Papers &amp; ASMSP Track</a></li>
+      <li><a href="https://recsys.acm.org/recsys27/call/" target="_blank" rel="noopener noreferrer">ACM RecSys 2027 — Call for Contributions</a></li>
+      <li><a href="https://2027.acmmm.org/" target="_blank" rel="noopener noreferrer">ACM Multimedia 2027 (Hong Kong)</a></li>
+      <li><a href="https://aaai.org/conference/aaai/aaai-27/workshop-program/" target="_blank" rel="noopener noreferrer">AAAI-27 Workshop Program (EAIM, CLIP, Audio-AAAI2)</a></li>
+      <li><a href="https://neurips.cc/Conferences/FutureMeetings" target="_blank" rel="noopener noreferrer">NeurIPS Future Meetings (2027 Europe)</a></li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>

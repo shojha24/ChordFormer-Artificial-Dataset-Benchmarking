@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISMIR 2027 Master Plan — Probabilistic Composition Generator &amp; Confound-Free ACR Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #FFFFFF;
+  --band: #F4F6F9;
+  --band-alt: #F8FAFC;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --hair-light: #E2E8F0;
+  --cobalt: #1D4ED8;
+  --cobalt-dark: #1E3A8A;
+  --cobalt-soft: #EFF6FF;
+  --teal: #0F766E;
+  --teal-dark: #115E59;
+  --teal-soft: #F0FDFA;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --crimson: #B91C1C;
+  --crimson-soft: #FEF2F2;
+  --emerald: #047857;
+  --emerald-soft: #ECFDF5;
+  --pad-x: clamp(20px, 6vw, 88px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Sticky Top Nav + Live Progress */
+nav.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair);
+  padding: 10px var(--pad-x);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand .pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--cobalt);
+  color: #FFFFFF;
+  padding: 2px 7px;
+  letter-spacing: 0.03em;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+.nav-links a {
+  color: var(--ink2);
+  text-decoration: none;
+  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-links a:hover {
+  color: var(--cobalt-dark);
+  border-bottom-color: var(--cobalt);
+}
+
+.progress-widget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.progress-track {
+  width: 110px;
+  height: 7px;
+  background: var(--hair-light);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--teal);
+  transition: width 0.25s ease;
+}
+
+/* Main container */
+main {
+  padding: 44px var(--pad-x) 84px;
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+/* Hero */
+header.hero {
+  padding-bottom: 34px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cobalt-dark);
+  margin: 0 0 10px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(30px, 3.8vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  max-width: 30ch;
+}
+
+.deck {
+  font-size: 16.5px;
+  line-height: 1.58;
+  color: var(--ink2);
+  max-width: 78ch;
+  margin: 0 0 26px;
+}
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+}
+
+.kpi-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  color: var(--cobalt-dark);
+}
+
+.kpi.teal .kpi-num { color: var(--teal-dark); }
+.kpi.amber .kpi-num { color: var(--amber); }
+.kpi.ink .kpi-num { color: var(--ink); }
+
+.kpi-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.kpi-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Sections */
+section.sec {
+  margin-top: 60px;
+  scroll-margin-top: 72px;
+}
+
+section.band {
+  margin-top: 60px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 44px var(--pad-x);
+  background: var(--band);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  scroll-margin-top: 72px;
+}
+
+.sec-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cobalt);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 26px 0 10px;
+}
+
+p { margin: 0 0 14px; color: var(--ink2); }
+.measure { max-width: 76ch; }
+
+a { color: var(--cobalt-dark); text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.88em;
+  background: #F1F5F9;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.b-crit { background: var(--crimson-soft); color: var(--crimson); border: 1px solid #FECACA; }
+.b-high { background: var(--amber-soft); color: var(--amber); border: 1px solid #FDE68A; }
+.b-ok   { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7F3D0; }
+.b-info { background: var(--cobalt-soft); color: var(--cobalt-dark); border: 1px solid #BFDBFE; }
+.b-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid #99F6E4; }
+.b-ret  { background: #F1F5F9; color: var(--mute); border: 1px solid var(--hair); }
+
+/* Alert / Callout Strips */
+.alert {
+  padding: 16px 20px;
+  margin: 20px 0;
+  border-left: 4px solid var(--cobalt);
+  background: var(--cobalt-soft);
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.alert.crimson { border-left-color: var(--crimson); background: var(--crimson-soft); }
+.alert.teal    { border-left-color: var(--teal); background: var(--teal-soft); }
+.alert.amber   { border-left-color: var(--amber); background: var(--amber-soft); }
+
+.alert strong.alert-title {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+/* Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 20px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin-top: 20px;
+}
+
+.panel {
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+}
+
+.panel.teal { border-top-color: var(--teal); }
+.panel.cobalt { border-top-color: var(--cobalt); }
+.panel.crimson { border-top-color: var(--crimson); }
+.panel.amber { border-top-color: var(--amber); }
+
+.panel h3 { margin-top: 0; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 10px 10px 10px 6px;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 10px 10px 10px 6px;
+  border-bottom: 1px solid var(--hair-light);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody tr:hover { background: #F8FAFC; }
+tbody td:first-child { color: var(--ink); font-weight: 600; }
+
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.pos { color: var(--emerald); font-weight: 600; }
+.neg { color: var(--crimson); font-weight: 600; }
+.neu { color: var(--mute); }
+
+/* Clean lists */
+ul.clean {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean li {
+  position: relative;
+  padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--hair-light);
+  font-size: 14.5px;
+  color: var(--ink2);
+}
+
+ul.clean li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 5px;
+  height: 5px;
+  background: var(--cobalt);
+}
+
+ul.clean.teal li::before { background: var(--teal); }
+ul.clean.crimson li::before { background: var(--crimson); }
+ul.clean li strong { color: var(--ink); }
+
+/* Interactive Checklists */
+.checklist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--hair-light);
+  font-size: 14px;
+  color: var(--ink2);
+  transition: background 0.15s ease;
+}
+
+.checklist li:hover { background: #F8FAFC; }
+
+.checklist input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist li.done {
+  color: var(--mute);
+  background: #F8FAFC;
+}
+
+.checklist li.done .task-text {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.task-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-left: auto;
+  white-space: nowrap;
+  padding-left: 10px;
+}
+
+/* Week Sprint Cards */
+.week-block {
+  border-left: 3px solid var(--cobalt);
+  padding: 4px 0 18px 20px;
+  margin-top: 22px;
+  position: relative;
+}
+
+.week-block.milestone { border-left-color: var(--teal); }
+.week-block.deadline  { border-left-color: var(--crimson); }
+
+.week-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 6px;
+}
+
+.week-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.week-dates {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cobalt-dark);
+}
+
+.week-block.milestone .week-dates { color: var(--teal-dark); }
+.week-block.deadline .week-dates  { color: var(--crimson); }
+
+/* Details / Reviewer Q&A */
+details.qa {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 0;
+}
+
+details.qa summary {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+details.qa summary::-webkit-details-marker { display: none; }
+
+details.qa summary::after {
+  content: "+";
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  color: var(--cobalt);
+  flex-shrink: 0;
+}
+
+details.qa[open] summary::after { content: "−"; }
+
+details.qa .qa-body {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--cobalt);
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+/* Code blocks */
+pre.cmd {
+  background: #0F172A;
+  color: #E2E8F0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 12px 0 18px;
+  border-left: 3px solid var(--teal);
+}
+
+/* Figures & SVGs */
+figure {
+  margin: 24px 0 0;
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+figcaption {
+  font-size: 12.5px;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Page budget bar */
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.page-card {
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--cobalt);
+  padding: 14px 16px;
+  background: var(--paper);
+}
+
+.page-card.extra { border-top-color: var(--teal); background: var(--teal-soft); }
+
+.page-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cobalt-dark);
+  margin-bottom: 4px;
+}
+
+.page-card.extra .page-tag { color: var(--teal-dark); }
+
+.page-card h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.page-card p { font-size: 13.5px; margin: 0; }
+
+/* Controls row */
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button.btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button.btn:hover { background: var(--band); border-color: var(--ink); }
+
+footer {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--mute);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2, .grid-3, .page-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .kpi-strip { grid-template-columns: 1fr; }
+  nav.topbar { position: static; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 10mm; }
+  nav.topbar, .controls-row { display: none !important; }
+  body, main { padding: 0 !important; }
+  section.band { margin-inline: 0 !important; padding: 18px !important; }
+  .kpi-strip, .grid-2, .grid-3, .page-grid, .week-block, figure, details { break-inside: avoid; }
+  details.qa { display: block; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Master plan navigation">
+  <div class="brand">
+    <span class="pill">ISMIR 2027</span>
+    <span>MASTER PLAN · SYNTHETIC ACR &amp; GENERATOR</span>
+  </div>
+  <div class="nav-links">
+    <a href="#state-paper">1. Paper State</a>
+    <a href="#state-data">2. Data &amp; Benchmarks</a>
+    <a href="#confounds">3. Confounds</a>
+    <a href="#rigor">4. Rigor Tests</a>
+    <a href="#structure">5. 6+N Blueprint</a>
+    <a href="#timeline">6. Timeline</a>
+    <a href="#undergrad">7. Solo &amp; Artifacts</a>
+  </div>
+  <div class="progress-widget" title="Checklist progress saved locally in browser">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressText">0 / 0 done</span>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <header class="hero">
+    <p class="eyebrow">End-to-End Execution Blueprint · Updated December 30, 2026 · Target Venue: ISMIR 2027 (London, UK)</p>
+    <h1>From v6.1 Breakthrough to Accepted ISMIR 2027 Paper, Tool, and Dataset</h1>
+    <p class="deck">
+      This master guide consolidates your current empirical results (<code>V6_ZEROSHOT_PERFORMANCE_ANALYSIS.md</code>), confound audit (<code>V6_1_NEXT_STEPS.md</code>), ISMIR 2027 official submission and mentoring calendar (<code>2027_submission_plan.html</code>), and rigor standards adapted from <code>tismir_readiness.md</code> into one actionable playbook.
+      The paper's primary contribution shifts from a narrow loss/reweighting hypothesis to a <strong>modular, GM-SoundFont-only probabilistic multitrack composition generator</strong>—paired with a <strong>confound-free, zero-leakage, 1-to-1 <code>(0.5, 10.0)</code> Automatic Chord Recognition (ACR) study</strong> on exact ChordFormer showing WCSR parity-or-better alongside substantial rare-chord and extension recall gains, with <strong>zero logit adjustment</strong>.
+    </p>
+
+    <div class="kpi-strip">
+      <div class="kpi teal">
+        <p class="kpi-num">Feb 12</p>
+        <p class="kpi-label">New-to-ISMIR Signup (44 days)</p>
+        <p class="kpi-sub">200-word abstract + topics. First-time undergrad solo author qualifies 100%. Match Feb 22 → confidential senior MIR review Mar 5.</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-num">Mar 9 / 16</p>
+        <p class="kpi-label">ISMIR 2027 Deadlines (10–11 wks)</p>
+        <p class="kpi-sub">Abstract locks CMT metadata Mar 9; 6+N full paper + anonymized demos due Mar 16 (23:59 AoE). Decisions Jun 2; camera-ready Jun 23.</p>
+      </div>
+      <div class="kpi amber">
+        <p class="kpi-num">4 Fixes</p>
+        <p class="kpi-label">Must Close Before Final Run</p>
+        <p class="kpi-sub">1) Clean pop priors (0 overlap), 2) disable 3 local loss clamps, 3) revert <code>maj6/min6 → 13</code> + rebuild <code>.pkl</code>, 4) zero-logit-adj 1-to-1 eval. (Backbone already matches Akram's repo!)</p>
+      </div>
+      <div class="kpi ink">
+        <p class="kpi-num">78.2% / 84.8%</p>
+        <p class="kpi-label">Current v6.1 Anchor Results</p>
+        <p class="kpi-sub">v6.1 hits 78.16% Root / 77.40% MIREX zero-shot, and 84.82% Root + 26% rel rare-chord lift in strict 1-to-1 (1.0, 1.0) fine-tuning.</p>
+      </div>
+    </div>
+
+    <div class="alert crimson" style="margin-top:24px; margin-bottom:0;">
+      <strong class="alert-title">CRITICAL POLICY RULE FOR ISMIR 2027 (Overrides old TISMIR plan): Do NOT Post to arXiv or Promote Before June 2, 2027</strong>
+      Unlike the retired TISMIR/ICLR plan in <code>tismir_readiness.md</code>, ISMIR 2027 strictly enforces double-blind review and explicitly warns: <em>"we strongly discourage authors from posting near duplicate manuscripts on public archives (technical reports, arXiv, etc.)"</em> and prohibits social media/blog/mailing-list promotion during Mar 16–Jun 2. Keep the new ISMIR 2027 manuscript, new title, and v7 results completely private (except confidential New-to-ISMIR mentoring and anonymized Supplementary Material) until acceptance notification on <strong>June 2, 2027</strong>.
+    </div>
+  </header>
+
+  <!-- SECTION 1: CURRENT STATE OF THE PAPER -->
+  <section class="sec" id="state-paper">
+    <p class="sec-num">Section 01 · Strategic Pivot &amp; Audit</p>
+    <h2>Current State of the Paper vs. ISMIR 2027 Target Positioning</h2>
+    <p class="measure">
+      Your existing manuscript (<code>probabilistic-composition-generator/paper/main.pdf</code>) was written around the <strong>legacy v1/v2 generator</strong> and framed around an earlier hypothesis (aggressive rare-chord upweighting with discriminative LR and replay, accepting a <code>-1.90 pp</code> MIREX WCSR penalty). Meanwhile, your engineering and empirical results have jumped generations ahead to <strong>v6.1</strong>, and the target venue has shifted directly to <strong>ISMIR 2027</strong>. Every outdated claim must be cleanly retired so the new 6+N paper tells a sharp, defensible story.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Old Draft (<code>paper/main.pdf</code>)</th>
+            <th>Retired TISMIR Plan (<code>tismir_readiness.md</code>)</th>
+            <th>New ISMIR 2027 Target Paper</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Primary Contribution</td>
+            <td>ACR training trick arguing extreme rare-chord oversampling drives recall gains.</td>
+            <td>8,000-word TISMIR journal paper + Feb 1 ICLR Workshop abstract.</td>
+            <td><strong>Modular, controllable GM-only procedural multitrack generator &amp; synthesis techniques</strong>, validated via a flagship confound-free ACR case study.</td>
+          </tr>
+          <tr>
+            <td>Core Scientific Claim</td>
+            <td>Aggressive upweighting (15.6× <code>sus2</code>, 12.3× <code>b9</code>) raises rare recall while trading off <code>-1.90 pp</code> MIREX WCSR.</td>
+            <td>Use validation-tuned logit adjustment (<code>τ_ext</code>) Pareto curve to recover WCSR parity.</td>
+            <td><strong>Exploratory Operating-Point Claim:</strong> A well-calibrated generator operating point (verified via 100-song pre-flight audit) achieves <strong>WCSR/MIREX parity or better</strong> while increasing rare-chord &amp; extension recall—with <strong>zero logit adjustment</strong>.</td>
+          </tr>
+          <tr>
+            <td>Generator Described</td>
+            <td>v1/v2: 65/35 pop/jazz, single <code>FluidR3_GM</code>, Java renderer, <code>S_triad=3.0×</code>, no macro-structure, <code>p_NC=0.01</code>, 460h.</td>
+            <td>v2 leakage-free rebuild + shell-voicing / dry-stem Fold-0 ablations.</td>
+            <td><strong>v7 (v6.1+ clean priors):</strong> Multi-SF GM-only rotation, C++20 <code>pcg_native</code> (~2.5× speedup) + verified 100% Python/Java/FFmpeg parity, 4/8-chord sub-section looping, bass-absent 85%, CC64 lift on <code>1</code>, multi-amp <code>5</code>, dry low-end reverb, bracketed CQT, lossy codecs, 100-song pre-flight gate.</td>
+          </tr>
+          <tr>
+            <td>Zero-Shot Proof</td>
+            <td><span class="badge b-crit">Missing</span> Not evaluated or reported.</td>
+            <td>Mentioned only as one Fold-0 curriculum row.</td>
+            <td><span class="badge b-ok">Headline Section</span> Full 1,217-song zero-shot transfer (~78% Root / ~77% MIREX; rare triads &amp; 9ths beating Control zero-shot) proving standalone acoustic/musical realism.</td>
+          </tr>
+          <tr>
+            <td>Training &amp; Model Protocol</td>
+            <td><code>confor_head16</code> + inverted discriminative LR + floor replay + 3 heuristic clamps + SpecAugment asymmetry.</td>
+            <td>Keep discriminative LR/replay; re-implement Akram paper text variant (<code>H=4/BN</code>).</td>
+            <td><strong>Exact Official Akram Repo Backbone</strong> (<code>mwaseemrandhawa/ChordFormer</code> <code>confor_head16.py</code>) + <code>{5, 1}</code>, <code>maj6/min6 → add_13</code>, strict 1-to-1 <code>(0.5, 10.0)</code>, <strong>zero heuristic clamps, zero replay, uniform LR, <code>val_metric=loss</code>, zero logit adjustment</strong>.</td>
+          </tr>
+          <tr>
+            <td>Preprints &amp; Format</td>
+            <td>8-page draft with identifying GitHub/author details.</td>
+            <td>arXiv <code>v1/v2</code> + <code>tismir.cls</code> + ICLR OpenReview.</td>
+            <td><strong>Strict ISMIR 2027 6+N LaTeX</strong>, double-blind, mandatory 1p Ethics Statement, optional 1-para Reproducibility Statement, anonymized demos, <strong>no arXiv before Jun 2</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2" style="margin-top:24px;">
+      <div class="panel teal">
+        <h3>What We Salvage from <code>tismir_readiness.md</code></h3>
+        <ul class="clean teal">
+          <li><strong>Zero-leakage symbolic corpus rebuild:</strong> Out-of-benchmark pop/rock priors so one 5k corpus is 100% clean across all 5 folds.</li>
+          <li><strong>Exact Akram et al. official repo alignment:</strong> Keeping <code>confor_head16.py</code> + reverting <code>maj6/min6 → add_13</code> + dropping custom clamps gives direct repo parity without rewriting the backbone.</li>
+          <li><strong>Song-level 1,000-iter bootstrap 95% CIs &amp; paired Wilcoxon tests:</strong> Far more rigorous than 5-fold std alone because rare chords cluster by song.</li>
+          <li><strong><code>mir_eval.chord</code> directional segmentation metrics ($S_{\text{under}}, S_{\text{over}}$):</strong> Cheap CPU metric showing boundary stability.</li>
+          <li><strong>Focused Fold-0 / zero-shot ablations:</strong> Isolating dry vs. mastered DSP, un-looped vs. looped structure, and natural vs. bimodal operating point.</li>
+        </ul>
+      </div>
+      <div class="panel crimson">
+        <h3>What We Explicitly Retire from <code>tismir_readiness.md</code></h3>
+        <ul class="clean crimson">
+          <li><strong>NO validation-tuned logit adjustment ($\tau_{\text{ext}}$):</strong> Our v6.1 operating point no longer needs post-hoc logit hacks—dropping $\tau_{\text{ext}}$ makes the 1-to-1 claim vastly cleaner and reviewer-proof.</li>
+          <li><strong>NO arXiv upload before June 2, 2027:</strong> Protects ISMIR double-blind anonymity.</li>
+          <li><strong>NO ICLR Feb 1 workshop crunch:</strong> ICLR 2027 has no MIR-native workshops; redirect that energy into <strong>New-to-ISMIR (Feb 12)</strong> and <strong>ISMIR LBD (~Jul)</strong>.</li>
+          <li><strong>NO discriminative LR / synthetic replay in main proof:</strong> Keep Stage 2 strictly 1-to-1 with Control so every gain is unambiguously attributable to synthetic pretraining.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: CURRENT STATE OF DATASET & BENCHMARKS -->
+  <section class="band" id="state-data">
+    <p class="sec-num">Section 02 · Empirical Foundation (v2 → v6.1)</p>
+    <h2>Current State of the Generator, Dataset, and ACR Benchmarks</h2>
+    <p class="measure">
+      Between v2 and v6.1, systematic pre-flight CQT/structural diagnostics and zero-shot testing turned the generator from a rough symbolic prototype (~71% zero-shot MIREX) into a calibrated acoustic/structural engine achieving <strong>78.16% zero-shot Root / 77.40% zero-shot MIREX</strong> and <strong>strict 1-to-1 <code>(1.0, 1.0)</code> WCSR parity with +26% relative rare-chord recall gain</strong>. Moreover, as of December 30, 2026, the legacy Python/Java/FFmpeg backend has been patched to <strong>100% 4-stage Golden-Master parity</strong> with C++20 <code>pcg_native</code> (including pitch-only FluidSynth tuning with 0-frame time drift and <code>V0</code>-anchored mix duration).
+    </p>
+
+    <div class="grid-3">
+      <div class="panel cobalt">
+        <h3>Generator Mechanics (Ready for v7)</h3>
+        <ul class="clean">
+          <li><strong>GM SoundFont-only ensemble:</strong> 4 distinct open GM SoundFonts (<code>MuseScore_General_Full</code>, <code>FatBoy</code>, <code>GeneralUser_GS</code>, <code>TimGM6mb</code>) — portable, reproducible, zero proprietary VSTs.</li>
+          <li><strong>Dual-verified backends:</strong> C++20 <code>pcg_native</code> (~2.5× E2E speedup) + Python/Java/FFmpeg fallback passing 100% 4-stage parity (<code>tools/verify_parity.py</code>).</li>
+          <li><strong>Macro-structure looping:</strong> 4/8-chord Markov-bridged sub-section cells hit real <code>unique=11.2</code>, <code>top4=77.0%</code>, <code>adj_4loop=14.6%</code> (Real: <code>9.3 / 81.1% / 13.6%</code>).</li>
+        </ul>
+      </div>
+      <div class="panel teal">
+        <h3>Acoustic &amp; Articulation Invariants</h3>
+        <ul class="clean teal">
+          <li><strong>Exact CQT match (v6.1):</strong> <code>mean=-0.402</code>, <strong><code>std=0.145</code></strong> (Real <code>0.145</code>), <code>mid=-0.358</code>, <code>high=-0.476</code>, <strong><code>Δ_N=0.269</code></strong> (Real <code>0.276</code>).</li>
+          <li><strong>Zero-drift micro-tuning:</strong> Pitch-only FluidSynth octave tuning (<code>±15¢</code>) eliminates time-stretch chord-label drift; V2 pitch-bend scoops disabled.</li>
+          <li><strong>Musical realism knobs:</strong> 85% bass-active (15% bass-absent piano/guitar), CC64 pedal lift on bare unisons <code>1</code>, strict 3rd-masking + multi-amp overdrive on <code>5</code>, 150 Hz dry low-end reverb, real MP3/AAC/lofi codec chain.</li>
+        </ul>
+      </div>
+      <div class="panel amber">
+        <h3>Pre-Flight Gate (<code>audit_preflight.py</code>)</h3>
+        <ul class="clean">
+          <li><strong>100-song smoke audit:</strong> Runs in minutes before committing ~2h to a 5,000-song render.</li>
+          <li><strong>Hard gates verified:</strong> Label priors (<code>N ~4.5–5.0%</code>, <code>inv 8–9.5%</code>, <code>P(b7|maj)</code>), macro-structure repetition stats, and band-wise CQT mean/std/<code>Δ_N</code>.</li>
+          <li><strong>Why this matters for ISMIR:</strong> Framing <code>audit_preflight.py</code> as a reusable <em>synthetic dataset QC methodology</em> directly satisfies ISMIR's "reusable insights" &amp; "evaluation methodology" criteria!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Inline SVG Progression Chart -->
+    <figure>
+      <div class="fig-title">Empirical Sim-to-Real Trajectory (v3 → v6.1 Zero-Shot &amp; Stage 2 Fine-Tuning vs. Real-Only Control)</div>
+      <svg class="chart" viewBox="0 0 820 300" width="100%" role="img" aria-label="Bar chart showing progression of Root and MIREX WCSR from v3 zero-shot through v6.1 zero-shot, v6.1 fine-tuned, and real-only control">
+        <!-- Legend -->
+        <rect x="200" y="6" width="12" height="12" fill="#1D4ED8"/>
+        <text x="218" y="16" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#334155">Root WCSR (%)</text>
+        <rect x="335" y="6" width="12" height="12" fill="#0F766E"/>
+        <text x="353" y="16" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#334155">MIREX WCSR (%)</text>
+        <line x1="485" y1="12" x2="510" y2="12" stroke="#B91C1C" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="518" y="16" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#B91C1C">Real Control (1.0, 1.0): Root 84.67% / MIREX 83.43%</text>
+
+        <!-- Scale: 65% -> x=200, 90% -> x=760 (22.4px per 1%) -->
+        <!-- Gridlines: 65, 70, 75, 80, 85, 90 -->
+        <line x1="200" y1="34" x2="200" y2="262" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="312" y1="34" x2="312" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="424" y1="34" x2="424" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="536" y1="34" x2="536" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="648" y1="34" x2="648" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="760" y1="34" x2="760" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Control reference lines: 84.67 -> 200 + 19.67*22.4 = 640.6; 83.43 -> 200 + 18.43*22.4 = 612.8 -->
+        <line x1="640.6" y1="34" x2="640.6" y2="262" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>
+        <line x1="612.8" y1="34" x2="612.8" y2="262" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65"/>
+
+        <text x="200" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">65%</text>
+        <text x="312" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">70%</text>
+        <text x="424" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">75%</text>
+        <text x="536" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">80%</text>
+        <text x="648" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">85%</text>
+        <text x="760" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">90%</text>
+
+        <!-- Row 1: ZS v4 (Root 73.45 -> w=189.3, MIREX 72.31 -> w=163.7) -->
+        <text x="190" y="57" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Zero-Shot v4</text>
+        <rect x="200" y="42" width="189.3" height="11" fill="#1D4ED8" opacity="0.75"/>
+        <text x="395" y="51" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">73.45%</text>
+        <rect x="200" y="55" width="163.7" height="11" fill="#0F766E" opacity="0.75"/>
+        <text x="370" y="64" font-family="IBM Plex Mono, monospace" font-size="11" fill="#115E59">72.31%</text>
+
+        <!-- Row 2: ZS v5 (Root 73.13 -> w=182.1, MIREX 72.33 -> w=164.2) -->
+        <text x="190" y="94" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Zero-Shot v5</text>
+        <rect x="200" y="79" width="182.1" height="11" fill="#1D4ED8" opacity="0.75"/>
+        <text x="388" y="88" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">73.13%</text>
+        <rect x="200" y="92" width="164.2" height="11" fill="#0F766E" opacity="0.75"/>
+        <text x="370" y="101" font-family="IBM Plex Mono, monospace" font-size="11" fill="#115E59">72.33%</text>
+
+        <!-- Row 3: ZS v6 (regression: Root 71.54 -> w=146.5, MIREX 70.61 -> w=125.7) -->
+        <text x="190" y="131" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#B91C1C">Zero-Shot v6 (ablation)</text>
+        <rect x="200" y="116" width="146.5" height="11" fill="#B91C1C" opacity="0.7"/>
+        <text x="352" y="125" font-family="IBM Plex Mono, monospace" font-size="11" fill="#B91C1C">71.54% (CQT/35¢ reg.)</text>
+        <rect x="200" y="129" width="125.7" height="11" fill="#DC2626" opacity="0.5"/>
+        <text x="332" y="138" font-family="IBM Plex Mono, monospace" font-size="11" fill="#B91C1C">70.61%</text>
+
+        <!-- Row 4: ZS v6.1 (Breakthrough: Root 78.16 -> w=294.8, MIREX 77.40 -> w=277.8) -->
+        <text x="190" y="168" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">Zero-Shot v6.1 ★</text>
+        <rect x="200" y="153" width="294.8" height="11" fill="#1D4ED8"/>
+        <text x="501" y="162" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1E3A8A">78.16% (+5.0% vs v5)</text>
+        <rect x="200" y="166" width="277.8" height="11" fill="#0F766E"/>
+        <text x="484" y="175" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#115E59">77.40% (+5.1% vs v5)</text>
+
+        <!-- Row 5: ft_v6_1 (0.5, 10 uncal: Root 84.00 -> w=425.6, MIREX 82.06 -> w=382.1) -->
+        <text x="190" y="205" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">ft_v6_1 (0.5, 10 uncal)</text>
+        <rect x="200" y="190" width="425.6" height="11" fill="#1D4ED8" opacity="0.88"/>
+        <text x="632" y="199" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">84.00% (1.73× rare)</text>
+        <rect x="200" y="203" width="382.1" height="11" fill="#0F766E" opacity="0.88"/>
+        <text x="588" y="212" font-family="IBM Plex Mono, monospace" font-size="11" fill="#115E59">82.06%</text>
+
+        <!-- Row 6: ft_v6_1_ctrl (1.0, 1.0 strict 1-to-1: Root 84.82 -> w=444.0, MIREX 83.20 -> w=407.7) -->
+        <text x="190" y="242" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#047857">ft_v6_1_ctrl (1-to-1) ★</text>
+        <rect x="200" y="227" width="444.0" height="11" fill="#047857"/>
+        <text x="650" y="236" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#047857">84.82% (+0.15% &gt; Ctrl)</text>
+        <rect x="200" y="240" width="407.7" height="11" fill="#0F766E"/>
+        <text x="614" y="249" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#115E59">83.20% (+26% rel rare)</text>
+      </svg>
+      <figcaption>All metrics measured strictly out-of-fold across all 1,217 real songs (HMM-decoded MIREX/WCSR). Note that v6.1 currently still uses legacy Billboard/Isophonics pop priors, <code>maj6/min6 → bb7</code>, and custom loss clamps—Sections 3 &amp; 4 detail the clean v7 + Akram-repo-parity re-verification required for ISMIR 2027.</figcaption>
+    </figure>
+
+    <div class="table-wrap" style="margin-top:24px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Current Benchmark Snapshot (1,217 Real Songs)</th>
+            <th>Root WCSR</th>
+            <th>MIREX WCSR</th>
+            <th>Triads WCSR</th>
+            <th>Bass CRF Acc</th>
+            <th>Root+Qual Class Acc (Rare)</th>
+            <th>Key Finding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Zero-Shot <code>pretrain_v6_1</code></strong> <span class="badge b-teal">No Real Audio</span></td>
+            <td class="num">78.16%</td>
+            <td class="num">77.40%</td>
+            <td class="num">70.05%</td>
+            <td class="num">77.78%</td>
+            <td class="num pos">2.64% (&gt; Ctrl)</td>
+            <td>Zero-shot <code>sus2</code> (20.3%), <code>dim</code> (45.7%), <code>aug</code> (38.3%), and <code>9th</code> Mac-F1 (34.1%) already beat Real Control!</td>
+          </tr>
+          <tr>
+            <td><strong>Real-Only Control <code>(1.0, 1.0)</code></strong> <span class="badge b-ret">Old Head16</span></td>
+            <td class="num">84.67%</td>
+            <td class="num">83.43%</td>
+            <td class="num">77.55%</td>
+            <td class="num">85.37%</td>
+            <td class="num">2.08%</td>
+            <td>Unweighted 5-fold baseline on 1,217 real songs.</td>
+          </tr>
+          <tr>
+            <td><strong><code>ft_v6_1_ctrl</code> <code>(1.0, 1.0)</code></strong> <span class="badge b-ok">Strict 1-to-1</span></td>
+            <td class="num pos">84.82% (+0.15)</td>
+            <td class="num">83.20% (-0.23)</td>
+            <td class="num">77.47% (-0.08)</td>
+            <td class="num pos">86.39% (+1.02)</td>
+            <td class="num pos">2.62% (+26% rel)</td>
+            <td>Zero replay, uniform LR, zero logit adjustment. Beats Control on all 6 CRF heads + <code>dim</code> +13.5%, <code>maj6</code> 3.3×, <code>maj9</code> 7×.</td>
+          </tr>
+          <tr>
+            <td><strong><code>ft_v6_1</code> <code>(0.5, 10.0)</code> Uncal</strong> <span class="badge b-info">Reweighted</span></td>
+            <td class="num">84.00%</td>
+            <td class="num">82.06%</td>
+            <td class="num">75.34%</td>
+            <td class="num pos">85.53% (+0.16)</td>
+            <td class="num pos">3.60% (1.73× Ctrl)</td>
+            <td>Must now be compared 1-to-1 against a fresh <strong>Control <code>(0.5, 10.0)</code></strong> with all 3 heuristic clamps OFF and rebuilt <code>add_13</code> weights.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CONFOUNDS TO ADDRESS -->
+  <section class="sec" id="confounds">
+    <p class="sec-num">Section 03 · Confound Elimination Checklist</p>
+    <h2>Four Confounds That Must Be Closed Before Final Paper Runs</h2>
+    <p class="measure">
+      ISMIR reviewers are ruthless on data leakage, architecture drift, and apples-to-oranges baselines. Every one of the four confounds below was verified directly in our codebase and <code>paper/main.pdf</code>. Closing all four before running the final <code>v7</code> experiments turns our ACR verification into an airtight proof.
+    </p>
+
+    <div class="grid-2">
+      <!-- Confound 1 -->
+      <div class="panel crimson">
+        <h3><span class="badge b-crit">Confound 1</span> Symbolic &amp; DSP Data Leakage</h3>
+        <p><strong>Current problem:</strong> Pop/rock Markov transitions are extracted from McGill Billboard + Isophonics (1,114 ChoCo JAMS), which directly overlap the 1,217-song test set (731 Billboard + 287 USPop + 199 Isophonics). CQT &amp; quota targets were also inspected against the full 1,217 set.</p>
+        <p><strong>Exact fix (clean cross-corpus transfer):</strong></p>
+        <ul class="clean crimson">
+          <li>Replace Billboard &amp; Isophonics pop/rock priors with strictly non-overlapping external corpora: <strong>Chordonomicon</strong> (pop/rock subset, 2024) + <strong>POP909</strong> (909 Mandarin pop) + optionally <strong>RWC Popular (100)</strong> / <strong>Robbie Williams (65)</strong>.</li>
+          <li>Retain clean Jazz priors (Weimar Jazz, iReal Pro, Real Book) and run an automated <code>tools/check_corpus_overlap.py</code> fuzzy/exact <code>(artist, title)</code> deduplicator certifying <strong>0 overlapping songs</strong> with the 1,217 benchmark.</li>
+          <li>Calibrate any real-domain CQT/label targets strictly on <strong>external audio</strong> or <strong>Fold 0 training split only</strong> (730 songs) — never test folds.</li>
+        </ul>
+      </div>
+
+      <!-- Confound 2 -->
+      <div class="panel teal">
+        <h3><span class="badge b-ok">Verified Parity</span> Official <code>mwaseemrandhawa/ChordFormer</code> Audit</h3>
+        <p><strong>Great news (direct repo diff):</strong> All four differences vs. Akram's TASLP paper text (<code>num_heads=16</code>, <code>use_group_norm=True</code>, <code>convolution_first=True</code>, no RelPos, unused <code>final_fc1</code>, <code>AdamW</code>) are <strong>100% identical to Akram's own official GitHub repo</strong> (<code>confor_head16.py</code> &amp; <code>README.MD</code>). <strong>No backbone rewrite needed!</strong></p>
+        <p><strong>The 4 real differences vs. Akram's official repo:</strong></p>
+        <ul class="clean teal">
+          <li><strong>Diff 1 (Intentional):</strong> <code>triad_limit=8</code> (124 logits: adds <code>5</code> &amp; <code>1</code>) vs. Akram's <code>6</code> (100 logits). Keep and document explicitly.</li>
+          <li><strong>Diff 2 (Fix — Clamps):</strong> Local <code>ReweightedLoss</code> adds 3 heuristic floor clamps not in Akram's repo: <code>b7</code> (<code>1.843→3.602</code>), <code>9</code> (<code>4.302→6.000</code>), and triads <code>min/sus4/5</code> (<code>1.68→2.00</code>, <code>5.52→6.68</code>, <code>4.98→5.98</code>). <strong>Turn all 3 OFF.</strong></li>
+          <li><strong>Diff 3 (Fix — <code>maj6/min6 → add_13</code> + stale <code>.pkl</code> bug):</strong> Local <code>complex_chord.py</code> mapped <code>maj6/min6/6 → bb7</code> while <code>cross_subpart_weight{0..4}.pkl</code> still held Akram's <code>add_13</code> counts (<code>bb7=4,378</code> vs actual <code>185,746</code>; <code>13=141,165</code> vs actual <code>46,690</code>), over-weighting <code>bb7</code> (<code>10.0</code> vs <code>6.55</code>) and starving <code>13</code> (<code>6.74</code> vs <code>10.0</code>). <strong>Revert <code>maj6/min6/6 → add_13</code>, rebuild <code>jams_xchord.h5d</code> (~30s), and recompute <code>.pkl</code> weights!</strong></li>
+          <li><strong>Diff 4 (Standardize):</strong> Akram uses <code>batch_size=24, float32, val_metric=loss</code>; local uses <code>batch_size=36, bfloat16</code>. Pass <code>--val_metric loss</code> on all runs and keep <code>batch_size=36 / bfloat16</code> identical across Control &amp; FT.</li>
+        </ul>
+      </div>
+
+      <!-- Confound 3 -->
+      <div class="panel amber">
+        <h3><span class="badge b-high">Confound 3</span> Training, Loss &amp; Script Asymmetries</h3>
+        <p><strong>Current problem:</strong> <code>confor_head16.py</code> and <code>finetune_real_fold.py</code> silently disagree on heuristic loss clamps (<code>confor_head16.py</code> leaves <code>triad_clamp</code> &amp; <code>ninth_clamp</code> silently ON), <code>val_metric</code> (<code>macro_f1</code> vs <code>loss</code>), augmentation, replay, and LR scaling.</p>
+        <p><strong>Exact fix (100% symmetric <code>(0.5, 10.0)</code> protocol):</strong></p>
+        <ul class="clean">
+          <li><strong>Disable all 3 heuristic <code>ReweightedLoss</code> clamps</strong> (<code>--no_b7_clamp --no_triad_clamp --no_ninth_clamp</code>) on <em>both</em> Control and Fine-Tuned so both use Akram's exact $w_k = \min((\max_j N_j/N_k)^{0.5}, 10.0)$.</li>
+          <li>Unify <code>batch_size=36</code>, <code>AdamW</code>, <code>bfloat16</code> AMP, <code>--val_metric loss</code>, <code>early_end_epochs=5</code>, and identical real-domain augmentation.</li>
+          <li>Set <code>--replay_ratio 0.0 --replay_floor 0.0 --no_discriminative_lr</code> in Stage 2.</li>
+          <li><strong>Bug fix:</strong> Make missing <code>--pretrained_path</code> in <code>finetune_real_fold.py:172</code> raise <code>FileNotFoundError</code> instead of silently training from scratch.</li>
+          <li><strong>Compute transparency:</strong> Train Control fully to convergence (plateau verified) and report exact total gradient steps &amp; GPU hours for both groups.</li>
+        </ul>
+      </div>
+
+      <!-- Confound 4 -->
+      <div class="panel amber">
+        <h3><span class="badge b-high">Confound 4</span> Evaluation &amp; Metric Hygiene</h3>
+        <p><strong>Current problem:</strong> Historical Control evaluations mixed checkpoints across runs; post-hoc bias calibration/logit adjustment risks looking like threshold hacking.</p>
+        <p><strong>Exact fix (zero-calibration, statistically attested):</strong></p>
+        <ul class="clean">
+          <li><strong>Zero logit adjustment (<code>--tau 0.0</code>)</strong> and <strong>zero post-hoc bias calibration</strong> on both Control <code>(0.5, 10.0)</code> and Fine-Tuned <code>(0.5, 10.0)</code>.</li>
+          <li>Train <strong>one fresh 5-fold Control <code>(0.5, 10.0)</code></strong> on clean <code>add_13</code> labels + pure weights and evaluate both HMM/MIREX and 6-head CRF from those exact 5 checkpoints.</li>
+          <li>Document decoder transition penalties identically for both (<code>eval_heads.py</code> <code>τ_crf=2.0</code>; <code>xhmm_ismir.py</code> <code>τ_crf=30.0</code>).</li>
+          <li>Verify <code>maj6</code>/<code>min6</code>/<code>6 → add_13</code> taxonomy matches both code and paper tables 100%.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ADDITIONAL TESTS & RIGOR MATRIX -->
+  <section class="band" id="rigor">
+    <p class="sec-num">Section 04 · Experimental &amp; Statistical Rigor Matrix</p>
+    <h2>Additional Tests Required to Survive ISMIR Peer Review</h2>
+    <p class="measure">
+      Because the paper's centerpiece is the <strong>dataset generation tool and its operating-point mechanics</strong>, followed by the <strong>flagship 1-to-1 <code>(0.5, 10.0)</code> ACR verification</strong>, your experiments must answer three reviewer questions: <em>(1) Does the synthetic audio generalize zero-shot without leakage? (2) Does pretraining help in a strictly fair 1-to-1 test with statistical significance? (3) Which specific generator mechanisms actually drive the gains?</em>
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Experiment / Test</th>
+            <th>Exact Setup &amp; Scope</th>
+            <th>What Reviewer Objection It Kills</th>
+            <th>Est. Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge b-crit">Tier 1 · Core</span></td>
+            <td><strong>1. Clean <code>v7</code> Corpus + Pre-Flight Audit</strong></td>
+            <td>5,000 songs rendered from deduplicated Chordonomicon + POP909/RWC + Jazz priors (<code>0</code> overlap certificate), passing all 100-song <code>audit_preflight.py</code> CQT/label/macro-structure gates.</td>
+            <td>Kills <strong>symbolic &amp; calibration data leakage</strong> permanently. Proves cross-corpus symbolic-to-audio transfer.</td>
+            <td class="num">~2.5h CPU<br>(<code>pcg_native</code>)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-crit">Tier 1 · Core</span></td>
+            <td><strong>2. Flagship 1-to-1 <code>(0.5, 10.0)</code> Matrix (Akram Repo Parity)</strong></td>
+            <td>Three runs on identical <code>mwaseemrandhawa/ChordFormer</code> <code>confor_head16.py</code> + <code>{5,1}</code> + <code>add_13</code> labels, pure <code>(0.5, 10.0)</code> loss (no clamps), <code>val_metric=loss</code>, <code>tau=0.0</code>:<br>• <strong>A) Fresh 5-fold Real Control <code>(0.5, 10.0)</code></strong><br>• <strong>B) Stage 1 <code>v7</code> Pretrain → Zero-Shot on all 1,217</strong><br>• <strong>C) 5-fold Stage 2 Fine-Tune <code>(0.5, 10.0)</code></strong> (0% replay, uniform LR)</td>
+            <td>Kills <strong>taxonomy/weight mismatch</strong>, <strong>loss/clamp confound</strong>, <strong>replay/LR confound</strong>, and <strong>logit-adjustment skepticism</strong> in one clean table.</td>
+            <td class="num">~10–12h GPU<br>(total 11 runs)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-crit">Tier 1 · Core</span></td>
+            <td><strong>3. Song-Level Bootstrap CIs, Wilcoxon Tests &amp; Segmentation</strong></td>
+            <td>On all 1,217 OOF songs (Control vs. Fine-Tuned):<br>• All 12 MIREX/WCSR metrics + Root+Qual/Qual-Only Frame &amp; Class Acc<br>• 6-head CRF Acc / Macro-Recall / Macro-Precision / Macro-F1 + 18-class rare table<br>• <strong>1,000-iter song-level bootstrap 95% CIs</strong> + <strong>paired Wilcoxon signed-rank $p$-values</strong><br>• <code>mir_eval.chord</code> directional segmentation ($S_{\text{under}}, S_{\text{over}}$)</td>
+            <td>Proves WCSR parity/wins and rare-chord recall lifts are <strong>statistically significant</strong> (not fold noise) and don't fragment chord boundaries.</td>
+            <td class="num">0 GPU hrs<br>(~15m CPU)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-crit">Tier 1 · Core</span></td>
+            <td><strong>4. Generator Design Ablations (Zero-Shot / Fold 0)</strong></td>
+            <td>Compact 3-knob isolation (can use 2,500–5,000-song zero-shot on 1,217 + Fold-0 FT):<br>• <strong>(a) Acoustic Mastering:</strong> Dry GM SoundFont stems vs. full calibrated DSP/CQT chain<br>• <strong>(b) Macro-Structure:</strong> Un-looped Markov vs. 4/8-chord sub-section cell looping<br>• <strong>(c) Operating Point:</strong> 100% natural prior vs. bimodal <code>0.60</code> rare-quota mix</td>
+            <td>Proves <strong>which generator engineering choices actually matter</strong> (elevates paper from "we rendered MIDI" to genuine scientific methodology!).</td>
+            <td class="num">~4–6h GPU<br>(3 pretrains)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-crit">Tier 1 · Core</span></td>
+            <td><strong>5. Representation Retention / Weight-Drift Analysis</strong></td>
+            <td>Layer-wise cosine similarity &amp; relative L2 drift (Conformer L0–L3 + 6 output heads) from Stage 1 <code>v7</code> → Stage 2 <code>ft_v7</code> across all 5 folds.</td>
+            <td>Mechanistic proof that Stage 2 preserves synthetic rare-chord representations instead of overwriting them.</td>
+            <td class="num">0 GPU hrs<br>(~2m CPU)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-high">Tier 2 · High Value</span></td>
+            <td><strong>6. Unweighted <code>(1.0, 1.0)</code> Companion Pair</strong></td>
+            <td>Repeat 5-fold Control <code>(1.0, 1.0)</code> vs. Fine-Tuned <code>(1.0, 1.0)</code> from <code>v7</code> (zero reweighting, zero logit adj, clean <code>add_13</code> labels).</td>
+            <td>Shows synthetic pretraining boosts rare chords <em>even without class-reweighted loss</em> (2×2 generality proof).</td>
+            <td class="num">~8h GPU<br>(if time allows)</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-high">Tier 2 · High Value</span></td>
+            <td><strong>7. Equal-Compute Real Control Check (Fold 0)</strong></td>
+            <td>Verify Fold-0 Real Control <code>(0.5, 10.0)</code> trained with extended epochs/steps plateaus at the exact same val loss / WCSR.</td>
+            <td>Pre-empts "Pretrain+FT just got more gradient updates" critique.</td>
+            <td class="num">~1h GPU</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-info">Tier 2 · Bonus</span></td>
+            <td><strong>8. External Out-of-Benchmark Audio Eval (e.g., JAAH)</strong></td>
+            <td>Evaluate the 5-fold models zero-shot on an external jazz/pop audio set not in the 1,217 benchmark (if audio accessible).</td>
+            <td>Demonstrates true out-of-distribution generalization beyond Billboard/Isophonics/USPop.</td>
+            <td class="num">~5m GPU</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PAPER RESTRUCTURING BLUEPRINT -->
+  <section class="sec" id="structure">
+    <p class="sec-num">Section 05 · ISMIR 2027 6+N Paper Blueprint</p>
+    <h2>Restructuring the Paper for ISMIR 2027 (6 Pages + Unlimited Refs/Ethics)</h2>
+    <p class="measure">
+      ISMIR's strict <strong>6-page scientific content limit</strong> rewards surgical clarity and visual density. Notice how the new framing aligns natively with ISMIR 2027's official subject areas: primary area <strong>Evaluation, datasets, and reproducibility</strong> (<em>novel datasets and use cases, reproducibility</em>) or <strong>Generative tasks</strong> (<em>music and audio synthesis</em>), with secondary area <strong>Musical features and properties</strong> (<em>harmony, chords and tonality</em>).
+    </p>
+
+    <div class="alert teal">
+      <strong class="alert-title">Suggested Working Title (Framing-Aligned, Punchy, Zero Overclaiming)</strong>
+      <em>"Controllable Procedural Multitrack Synthesis with Pre-Flight Acoustic Calibration: Design Principles and an Application to Large-Vocabulary Chord Recognition"</em>
+      <br><span style="font-size:13px;color:var(--mute);">(Alternative shorter title: "Calibrated Procedural Multitrack Synthesis Using General MIDI SoundFonts for Automatic Chord Recognition")</span>
+    </div>
+
+    <div class="page-grid">
+      <div class="page-card">
+        <div class="page-tag">PAGE 1 · ~650 words</div>
+        <h4>Abstract, §1 Intro &amp; §2 Related Work</h4>
+        <p><strong>Abstract (~180w):</strong> State the open GM-only procedural generator, pre-flight CQT/structural QC gate, zero-leakage priors, zero-shot realism, and 1-to-1 <code>(0.5, 10.0)</code> ACR WCSR parity + rare-chord lift.<br>
+        <strong>§1 Intro:</strong> Why MIR needs open, copyright-clean, controllable multitrack synthesis with frame-exact labels; 3 crisp bulleted contributions.<br>
+        <strong>§2 Related Work (compact):</strong> Synthetic MIR corpora (Slakh2100, CocoChorales, SynthTab, AAM), procedural synthesis, and ACR/long-tail chord recognition (ChordFormer).</p>
+      </div>
+
+      <div class="page-card">
+        <div class="page-tag">PAGE 2 · Core Method + Figure 1</div>
+        <h4>§3 Probabilistic Composition Generator (Part 1: Symbolic &amp; Voicing)</h4>
+        <p><strong>Figure 1 (full-width):</strong> End-to-end 4-stage pipeline diagram (Deduplicated Priors → Bimodal Structure &amp; Voicing → GM Multi-SF / <code>pcg_native</code> → Pre-Flight Gate).<br>
+        <strong>§3.1 Clean Symbolic Priors:</strong> Chordonomicon + POP909/RWC + Jazz (0-overlap certificate) &amp; bimodal natural/quota operating point.<br>
+        <strong>§3.2 Sub-Section 4/8-Chord Cell Looping:</strong> Matching real <code>unique_chords</code>, <code>top4_share</code>, and <code>adj_4loop</code>.<br>
+        <strong>§3.3 Physically Constrained Voicing &amp; Articulation:</strong> Bass-absent 15% anchoring, third-masking on <code>5</code>/<code>sus</code>/<code>1</code>, CC64 pedal lift on <code>1</code>, humanization.</p>
+      </div>
+
+      <div class="page-card">
+        <div class="page-tag">PAGE 3 · Core Method + Figure 2</div>
+        <h4>§3 Generator (Part 2: GM Audio, DSP &amp; Pre-Flight Gate)</h4>
+        <p><strong>§3.4 Modular GM SoundFont Rendering &amp; Dual Backend:</strong> 4-SF rotation, pitch-only FluidSynth octave tuning (0.0s drift), C++20 <code>pcg_native</code> (~2.5× speedup) + bit/spectral-verified Python/FFmpeg parity.<br>
+        <strong>§3.5 Calibrated Mastering &amp; Codec Chain:</strong> Split-band 150 Hz dry low-end reverb, multi-amp <code>5</code> overdrive, bracketed <code>compand</code>/EQ, room/tape noise floor, real MP3/AAC/lofi codecs.<br>
+        <strong>§3.6 100-Song Pre-Flight Gate + Figure 2:</strong> Visual CQT band/<code>Δ_N</code> &amp; macro-structure alignment plot (Synth v7 vs. Real Fold-0 Train).</p>
+      </div>
+
+      <div class="page-card">
+        <div class="page-tag">PAGE 4 · Setup + Table 1</div>
+        <h4>§4 Experimental Setup &amp; §5.1 Zero-Shot Realism</h4>
+        <p><strong>§4 Confound-Free ACR Protocol:</strong> 1,217-song 5-fold CV; official <code>mwaseemrandhawa/ChordFormer</code> implementation (<code>confor_head16.py</code>: <code>NL=4, d=256, H=16, GroupNorm, conv-first</code>) extended only to <code>triad_limit=8</code> (<code>5</code> &amp; <code>1</code>), with Akram's <code>maj6/min6 → add_13</code> mapping; strict 1-to-1 <code>(0.5, 10.0)</code> loss (zero clamps), uniform LR, 0% replay, <code>val_metric=loss</code>, zero logit adjustment (<code>τ=0.0</code>), song-level bootstrap CIs + Wilcoxon tests.<br>
+        <strong>§5.1 Zero-Shot Transfer + Table 1:</strong> Synthetic-only <code>v7</code> on all 1,217 real songs across MIREX/WCSR &amp; 6 CRF heads (highlighting rare triads/9ths beating Control zero-shot).</p>
+      </div>
+
+      <div class="page-card">
+        <div class="page-tag">PAGE 5 · Flagship Proof + Table 2 + Fig 3</div>
+        <h4>§5.2 Strict 1-to-1 <code>(0.5, 10.0)</code> ACR Results</h4>
+        <p><strong>Table 2 (Flagship):</strong> 5-fold Real Control <code>(0.5, 10.0)</code> vs. Pretrained+FT <code>(0.5, 10.0)</code> — all 12 MIREX/WCSR metrics, Root+Qual Class Acc, 6-head CRF Acc &amp; Macro-F1, 95% CIs &amp; $p$-values, segmentation $S_{\text{under}}/S_{\text{over}}$.<br>
+        <strong>Figure 3 (Colorblind-safe <code>petroff10</code>):</strong> Per-class Recall &amp; F1 grouped bar chart across rare triads (<code>sus2, sus4, dim, aug, 5, 1</code>) and extensions (<code>7, b7, bb7, 9, #9, b9, 11, #11, 13, b13</code>).</p>
+      </div>
+
+      <div class="page-card">
+        <div class="page-tag">PAGE 6 · Ablations + Discussion + Conclusion</div>
+        <h4>§5.3 Ablations, §5.4 Weight Drift &amp; §6 Conclusion</h4>
+        <p><strong>Table 3 (Compact Ablation):</strong> Dry vs. Mastered DSP, Un-looped vs. 4/8-Chord Looping, Natural-Only vs. Bimodal Operating Point (showing <em>why</em> the generator works).<br>
+        <strong>§5.4 Representation Retention:</strong> Layer-wise cosine &amp; per-head drift summary.<br>
+        <strong>§6 Limitations &amp; Conclusion:</strong> Honest GM timbral ceiling vs. modularity trade-off, compute budget, future tasks (beat/key/structure/vocals).</p>
+      </div>
+
+      <div class="page-card extra" style="grid-column: 1 / -1;">
+        <div class="page-tag">PAGES 7+ (EXCLUDED FROM 6-PAGE LIMIT) · MANDATORY + OPTIONAL + SUPPLEMENTARY</div>
+        <h4>Mandatory Ethics Statement (≤ 1p) · Optional Reproducibility Statement (≤ 1 para) · Unlimited References · Anonymized Supplementary Material</h4>
+        <p>
+          <strong>1. Ethics Statement (placed between Conclusion &amp; Acknowledgements, max 1 page):</strong> Zero copyright infringement in synthetic audio; SoundFont license compliance (download script rather than redistributing restricted `.sf2` binaries); zero human subjects; Western tonal bias acknowledgment (pop/rock/jazz priors) &amp; ecological/compute footprint disclosure.<br>
+          <strong>2. Reproducibility Statement (max 1 paragraph):</strong> Points to deterministic seed architecture, 100-song pre-flight script, dual C++/Python parity verifier, and anonymized code/audio bundle.<br>
+          <strong>3. References:</strong> Manually verify every single citation (ISMIR rejects any paper with hallucinated AI references!).<br>
+          <strong>4. Anonymized Supplementary Material (HTML + Audio + Code, NO PDF supplement):</strong> Interactive self-contained HTML audio gallery (comparing dry GM vs. v7 mastered stems, bass-absent piano/guitar, bare unisons, multi-amp power chords, real vs. synth CQT plots) + anonymized repo via <code>anonymous.4open.science</code>.
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px;">Pre-Emptive ISMIR Reviewer Defense Matrix (Click to Expand)</h3>
+    <p class="measure">Bake these answers directly into Sections 3–6 so no reviewer can land a fatal critique:</p>
+
+    <details class="qa">
+      <summary>Q1: "Why General MIDI SoundFonts instead of neural audio synthesis or commercial DAW sample libraries (like Slakh2100)?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §1 &amp; §3.4:</strong> Commercial DAW libraries (Slakh/Kontakt) cost thousands of dollars and cannot be legally redistributed or re-rendered by downstream researchers; neural audio generators cannot guarantee frame-exact symbolic ground truth or controlled rare-chord quotas. Our <strong>GM SoundFont-only design</strong> is 100% open, lightweight, cross-platform, and modular—and our zero-shot (~78% Root / ~77% MIREX) + Stage 2 results prove that calibrated acoustic mastering + structural realism unlocks real-world transfer without proprietary VSTs.
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Q2: "Isn't extracting chord transition priors from pop corpora still indirect data leakage into the 1,217-song test benchmark?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §3.1 &amp; §4:</strong> Not anymore! Our <code>v7</code> pop/rock transitions come exclusively from <strong>Chordonomicon + POP909/RWC</strong> (and Jazz from Weimar/iReal Pro/Real Book), with an automated <code>check_corpus_overlap.py</code> audit certifying <strong>0 overlapping (artist, title) pairs</strong> against all 1,217 songs in McGill Billboard, Isophonics, and USPop2002. Any real-domain CQT target calibration uses only Fold 0's training split or external audio.
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Q3: "Doesn't Pretrain + Fine-Tune simply use more total training compute than the Real-Only Control?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §4 &amp; §5.2:</strong> We report exact GPU hours and gradient steps for both groups, train the Real-Only Control strictly to validation convergence (<code>early_end_epochs=5</code>), and include a Fold-0 extended-epoch check proving additional real-only updates overfit rather than close the rare-chord gap. The gain comes from <em>data diversity</em> (frame-exact acoustic coverage of rare chords), not under-training the baseline.
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Q4: "Why modify Akram et al.'s ChordFormer vocabulary from 6 triads to 8 triads (adding 5 and 1)?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §4:</strong> We match Akram et al.'s official public repository (<code>mwaseemrandhawa/ChordFormer</code>, <code>confor_head16.py</code>) on every architectural parameter (<code>NL=4, d=256, H=16, GroupNorm, conv-first</code>), <code>maj6/min6 → add_13</code> taxonomy, <code>val_loss</code> selection, and pure <code>(0.5, 10.0)</code> loss without heuristic clamps. Adding <code>5</code> (power chords, 2.55% of real frames) and <code>1</code> (unisons, 1.38%) is the sole vocabulary extension, applied identically to Control and Fine-Tuned, because rock/pop corpora contain substantial <code>5</code>/<code>1</code> frames that 6-triad vocabularies collapse into <code>N</code> or <code>maj</code>.
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Q5: "You only tested on one downstream architecture (ChordFormer). Does the generator generalize?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §1, §5.1 &amp; §6:</strong> Our primary contribution is the controllable generator and its acoustic/structural calibration methodology; ChordFormer serves as a flagship, SOTA large-vocabulary ACR case study (strictly standardized to eliminate confounds). Additionally, we explicitly release both the generator (C++20 + Python parity) and the 5k corpus recipe so any MIR architecture (BTC, CRNN, foundation-model probes) or task (beat, key, segmentation) can plug in directly.
+      </div>
+    </details>
+
+    <details class="qa">
+      <summary>Q6: "Why no logit adjustment or post-hoc calibration? Couldn't you get even higher numbers with it?"</summary>
+      <div class="qa-body">
+        <strong>Defense in §4 &amp; §5.2:</strong> Deliberately omitting logit adjustment (<code>τ=0.0</code>) and post-hoc bias tuning proves that the representation improvement comes purely from the synthetic pretraining data—not inference-time threshold tuning. Post-hoc calibration remains orthogonal and can be stacked on top by practitioners.
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 6: END-TO-END TIMELINE & WEEK-BY-WEEK GAME PLAN -->
+  <section class="band" id="timeline">
+    <p class="sec-num">Section 06 · 11-Week Sprint to March 16 + Road to London</p>
+    <h2>End-to-End Timeline &amp; Interactive Execution Checklist</h2>
+    <p class="measure">
+      Starting from <strong>December 30, 2026</strong>, you have exactly <strong>6 weeks</strong> until the <strong>New-to-ISMIR Mentoring application (Feb 12)</strong>, <strong>7.5 weeks</strong> until your advanced draft goes to your mentor (<strong>Feb 22</strong>), and <strong>11 weeks</strong> until the <strong>ISMIR 2027 full paper deadline (Mar 16)</strong>. Every checkbox below persists automatically in your browser.
+    </p>
+
+    <div class="controls-row">
+      <button class="btn" id="expandAllBtn" type="button">Expand All Q&amp;A</button>
+      <button class="btn" id="resetChecksBtn" type="button">Reset All Checkboxes</button>
+    </div>
+
+    <!-- Inline SVG Gantt Timeline -->
+    <figure>
+      <div class="fig-title">Master Schedule: Dec 30, 2026 → ISMIR 2027 London (Sep 6–10, 2027)</div>
+      <svg class="chart" viewBox="0 0 820 305" width="100%" role="img" aria-label="Gantt chart of phases from January 2027 to September 2027 including New-to-ISMIR Feb 12, Abstract Mar 9, Paper Mar 16, Notification Jun 2, Camera-ready Jun 23, and Conference Sep 6-10">
+        <!-- x-axis: Jan 1 = 190, Oct 1 = 790 (9 months -> 66.67px/month) -->
+        <line x1="190" y1="26" x2="190" y2="268" stroke="#CBD5E1"/>
+        <line x1="256.7" y1="26" x2="256.7" y2="268" stroke="#E2E8F0"/>
+        <line x1="323.3" y1="26" x2="323.3" y2="268" stroke="#E2E8F0"/>
+        <line x1="390" y1="26" x2="390" y2="268" stroke="#E2E8F0"/>
+        <line x1="456.7" y1="26" x2="456.7" y2="268" stroke="#E2E8F0"/>
+        <line x1="523.3" y1="26" x2="523.3" y2="268" stroke="#E2E8F0"/>
+        <line x1="590" y1="26" x2="590" y2="268" stroke="#E2E8F0"/>
+        <line x1="656.7" y1="26" x2="656.7" y2="268" stroke="#E2E8F0"/>
+        <line x1="723.3" y1="26" x2="723.3" y2="268" stroke="#E2E8F0"/>
+        <line x1="790" y1="26" x2="790" y2="268" stroke="#E2E8F0"/>
+
+        <text x="190" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Jan</text>
+        <text x="256.7" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Feb</text>
+        <text x="323.3" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Mar</text>
+        <text x="390" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Apr</text>
+        <text x="456.7" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">May</text>
+        <text x="523.3" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Jun</text>
+        <text x="590" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Jul</text>
+        <text x="656.7" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Aug</text>
+        <text x="723.3" y="286" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">Sep</text>
+
+        <!-- Vertical milestone markers: Feb 12 (285), Mar 16 (358), Jun 2 (528), Sep 6 (736) -->
+        <line x1="285" y1="26" x2="285" y2="268" stroke="#0F766E" stroke-width="1.3" stroke-dasharray="3 3"/>
+        <text x="285" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#0F766E">Feb 12</text>
+
+        <line x1="358" y1="26" x2="358" y2="268" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="358" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#B91C1C">Mar 16</text>
+
+        <line x1="528" y1="26" x2="528" y2="268" stroke="#1D4ED8" stroke-width="1.3" stroke-dasharray="3 3"/>
+        <text x="528" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#1D4ED8">Jun 2</text>
+
+        <line x1="736" y1="26" x2="736" y2="268" stroke="#047857" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="736" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#047857">Sep 6–10</text>
+
+        <!-- Phase bars (8 rows, 28px step) -->
+        <text x="180" y="50" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">1. Leakage &amp; Arch Fixes</text>
+        <rect x="190" y="38" width="20" height="14" fill="#B45309"/>
+        <text x="216" y="49" font-family="IBM Plex Mono, monospace" font-size="11" fill="#334155">Dec 31–Jan 6</text>
+
+        <text x="180" y="78" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">2. Clean v7 5k Corpus</text>
+        <rect x="208" y="66" width="18" height="14" fill="#1D4ED8"/>
+        <text x="232" y="77" font-family="IBM Plex Mono, monospace" font-size="11" fill="#334155">Jan 7–13 (preflight + 5k)</text>
+
+        <text x="180" y="106" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">3. 1-to-1 (0.5,10) + Stats</text>
+        <rect x="224" y="94" width="38" height="14" fill="#1D4ED8"/>
+        <text x="268" y="105" font-family="IBM Plex Mono, monospace" font-size="11" fill="#334155">Jan 14–Feb 3 (+ ablations)</text>
+
+        <text x="180" y="134" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="700" fill="#115E59">4. New-to-ISMIR Cycle</text>
+        <rect x="262" y="122" width="80" height="14" fill="#0F766E"/>
+        <text x="348" y="133" font-family="IBM Plex Mono, monospace" font-size="11" fill="#115E59">Feb 12 app · Feb 22 draft · Mar 5 rev · Mar 6–9 mtg</text>
+
+        <text x="180" y="162" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">5. ISMIR 2027 Submission</text>
+        <rect x="340" y="150" width="18" height="14" fill="#B91C1C"/>
+        <text x="364" y="161" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#B91C1C">Mar 9 Abstract · Mar 16 Full Paper + Anon Demos</text>
+
+        <text x="180" y="190" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#475569">6. Double-Blind Review</text>
+        <rect x="358" y="178" width="170" height="14" fill="#94A3B8"/>
+        <text x="534" y="189" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">NO arXiv/promo · Jun 2 Decisions</text>
+
+        <text x="180" y="218" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#1E3A8A">7. Camera-Ready &amp; Zenodo</text>
+        <rect x="528" y="206" width="47" height="14" fill="#1D4ED8"/>
+        <text x="581" y="217" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">Jun 2–23 (+ public release &amp; grant app)</text>
+
+        <text x="180" y="246" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="700" fill="#047857">8. LBD Demo &amp; London</text>
+        <rect x="590" y="234" width="156" height="14" fill="#047857"/>
+        <text x="590" y="261" font-family="IBM Plex Mono, monospace" font-size="11" fill="#047857">~Jul LBD (2+1p tool demo) → Sep 6–10 QMUL London</text>
+      </svg>
+      <figcaption>All ISMIR 2027 and New-to-ISMIR dates confirmed from official 2027 CFP (23:59 AoE).</figcaption>
+    </figure>
+
+    <!-- WEEK-BY-WEEK CHECKLIST -->
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Week 1 — Eliminate All 4 Confounds in Code</h3>
+        <span class="week-dates">Dec 31, 2026 – Jan 6, 2027</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w1-1"><span class="task-text"><strong>Ingest clean pop/rock symbolic priors</strong> (Chordonomicon pop/rock + POP909 + optional RWC Popular/Robbie Williams) into <code>probabilistic-composition-generator/distributions/</code>; remove McGill Billboard &amp; Isophonics from pop/rock extraction.</span><span class="task-meta">Generator repo</span></li>
+        <li><input type="checkbox" data-id="w1-2"><span class="task-text"><strong>Write &amp; run <code>tools/check_corpus_overlap.py</code></strong> matching normalized <code>(artist, title)</code> against all 1,217 test songs; save <code>0 overlapping songs</code> certificate log.</span><span class="task-meta">Zero leakage</span></li>
+        <li><input type="checkbox" data-id="w1-3"><span class="task-text"><strong>Align <code>complex_chord.py</code> &amp; rebuild real label/weight caches:</strong> Revert <code>maj6</code>, <code>min6</code>, <code>6</code> → <code>ThirteenthTypes.add_13</code> (matching Akram's repo), rebuild <code>dataset/jams_xchord.h5d</code> (~30s, labels only), and recompute <code>data/cross_subpart_weight{0..4}.pkl</code> directly from the new <code>jams_xchord.h5d</code> so Head 3/Head 6 weights have zero stale mismatch. (Keep <code>confor_head16.py</code> backbone — already identical to Akram's repo!)</span><span class="task-meta">Repo parity</span></li>
+        <li><input type="checkbox" data-id="w1-4"><span class="task-text"><strong>Unify training scripts &amp; disable all 3 local clamps:</strong> Expose <code>--no_b7_clamp --no_triad_clamp --no_ninth_clamp</code> in both <code>confor_head16.py</code> and <code>finetune_real_fold.py</code>; set all 3 OFF; standardize <code>batch_size=36, --val_metric loss, early_end_epochs=5</code>; make missing <code>--pretrained_path</code> raise <code>FileNotFoundError</code> in <code>finetune_real_fold.py:172</code>.</span><span class="task-meta">Zero confounds</span></li>
+        <li><input type="checkbox" data-id="w1-5"><span class="task-text"><strong>Confirm zero test-fold calibration leakage:</strong> Use Fold-0 train split only (730 songs) or external audio for any CQT reference numbers in pre-flight audits.</span><span class="task-meta">Audit hygiene</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Week 2 — Pre-Flight Gate &amp; Clean <code>v7</code> 5,000-Song Render</h3>
+        <span class="week-dates">Jan 7 – Jan 13, 2027</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w2-1"><span class="task-text"><strong>Run 100-song <code>tools/audit_preflight.py</code></strong> on clean-prior <code>v7</code> config (4/8-chord looping, <code>--bass-percent 85</code>, <code>--detune-cents 15.0</code> pitch-only, <code>--no-per-stem-soundfonts</code>). Verify every CQT (<code>std ~0.145, Δ_N ~0.27</code>), label prior, and macro-structure gate passes before full render.</span><span class="task-meta">Hard gate</span></li>
+        <li><input type="checkbox" data-id="w2-2"><span class="task-text"><strong>Render full 5,000-song clean <code>v7</code> corpus</strong> via C++20 <code>pcg_native</code>; record exact wall-clock hours, audio duration, SoundFont mix, and run <code>tools/verify_parity.py</code> to re-confirm Python/FFmpeg parity.</span><span class="task-meta">~2.5h CPU</span></li>
+        <li><input type="checkbox" data-id="w2-3"><span class="task-text"><strong>Convert labels &amp; build fresh synthetic HDF5 storage</strong> (clear stale CQT caches, run <code>convert_synth_labels.py</code> and <code>create_synth_storage.py --overwrite</code>).</span><span class="task-meta">Storage build</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Week 3 — Stage 1 <code>v7</code> Pretraining, Zero-Shot Eval &amp; Fresh Control <code>(0.5, 10.0)</code></h3>
+        <span class="week-dates">Jan 14 – Jan 20, 2027</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w3-1"><span class="task-text"><strong>Train Stage 1 <code>v7</code> on <code>confor_head16.py</code></strong> (Akram repo backbone + <code>{5,1}</code> + <code>add_13</code>) with pure <code>(0.5, 10.0)</code> loss (all 3 clamps OFF), <code>batch_size=36</code>, <code>--val_metric loss</code>. Verify synthetic val loss &amp; Macro-F1 converge cleanly.</span><span class="task-meta">~2.5h GPU</span></li>
+        <li><input type="checkbox" data-id="w3-2"><span class="task-text"><strong>Run full Zero-Shot evaluation on all 1,217 real songs:</strong> <code>val_chordformer_head16.py</code> (all 12 MIREX/WCSR metrics) + <code>eval_heads.py --tau 0.0</code> (6-head CRF + confusion matrices).</span><span class="task-meta">Table 1 data</span></li>
+        <li><input type="checkbox" data-id="w3-3"><span class="task-text"><strong>Train Fresh 5-Fold Real-Only Control <code>(0.5, 10.0)</code></strong> on <code>confor_head16.py</code> (all 3 clamps OFF, rebuilt <code>.pkl</code> weights, <code>batch_size=36</code>, <code>--val_metric loss</code>, <code>early_end_epochs=5</code>). Record exact GPU hours &amp; steps per fold.</span><span class="task-meta">~4.5h GPU</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Week 4 — 5-Fold Stage 2 Fine-Tuning <code>(0.5, 10.0)</code> &amp; Full Statistical Verification</h3>
+        <span class="week-dates">Jan 21 – Jan 27, 2027</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w4-1"><span class="task-text"><strong>Train 5-Fold Stage 2 Fine-Tuned <code>(0.5, 10.0)</code></strong> on <code>confor_head16.py</code> initialized from <code>v7.best.sdict</code> with <code>--replay_ratio 0.0 --no_discriminative_lr</code>, all 3 clamps OFF, rebuilt <code>.pkl</code> weights, <code>batch_size=36</code>, <code>--val_metric loss</code>.</span><span class="task-meta">~3.5h GPU</span></li>
+        <li><input type="checkbox" data-id="w4-2"><span class="task-text"><strong>Evaluate Control vs. Fine-Tuned identically (<code>--tau 0.0</code>, zero bias calibration):</strong> All 12 MIREX/WCSR metrics, Root+Qual/Qual-Only Frame &amp; Class Acc, 6-head CRF Frame Acc / Macro-Recall / Macro-Precision / Macro-F1, and 18-class rare-chord breakdown.</span><span class="task-meta">Table 2 data</span></li>
+        <li><input type="checkbox" data-id="w4-3"><span class="task-text"><strong>Run Statistical &amp; Mechanistic Audit Script (CPU):</strong> 1,000-iteration song-level bootstrap 95% CIs, paired Wilcoxon signed-rank $p$-values across all 1,217 songs, <code>mir_eval.chord</code> segmentation ($S_{\text{under}}, S_{\text{over}}$), and Stage 1 → Stage 2 layer/head weight-drift analysis.</span><span class="task-meta">Rigor proofs</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Week 5 — Generator Design Ablations &amp; Publication Figures</h3>
+        <span class="week-dates">Jan 28 – Feb 3, 2027</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w5-1"><span class="task-text"><strong>Run 3 Focused Generator Ablations</strong> (zero-shot on 1,217 + Fold-0 FT): (a) Dry GM stems vs. calibrated DSP mastering, (b) Un-looped vs. 4/8-chord cell looping, (c) 100% natural prior vs. bimodal <code>0.60</code> operating point.</span><span class="task-meta">Table 3 data</span></li>
+        <li><input type="checkbox" data-id="w5-2"><span class="task-text"><strong>Run Fold-0 Equal-Compute Control verification</strong> (confirming extra real-only epochs do not improve val loss/WCSR) and optional <code>(1.0, 1.0)</code> companion row if GPU time permits.</span><span class="task-meta">Compute proof</span></li>
+        <li><input type="checkbox" data-id="w5-3"><span class="task-text"><strong>Generate all 3 publication figures</strong> in Matplotlib using ISMIR-recommended colorblind-safe styles (<code>plt.style.use('petroff10')</code> or <code>'tableau-colorblind10'</code>), vector PDF/SVG, embedded fonts, legible at 2-column width.</span><span class="task-meta">Figs 1–3 locked</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block milestone">
+      <div class="week-header">
+        <h3 class="week-title">Week 6 — Draft Full 6+N Paper &amp; Submit New-to-ISMIR Application</h3>
+        <span class="week-dates">Feb 4 – Feb 12, 2027 ★ SIGNUP DEADLINE FEB 12 (23:59 AoE)</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w6-1"><span class="task-text"><strong>Set up official ISMIR 2027 LaTeX template</strong> (Overleaf/local TeX) and draft complete Sections 1–6 strictly inside the 6-page scientific limit + mandatory Ethics Statement (≤1p) + optional Reproducibility Statement (≤1 para).</span><span class="task-meta">6+N draft</span></li>
+        <li><input type="checkbox" data-id="w6-2"><span class="task-text"><strong>Submit New-to-ISMIR 2027 Application by Feb 12 (23:59 AoE):</strong> Tentative title, author list, selected subject topics, and a crisp, compelling <strong>200-word abstract</strong>. (Do <em>not</em> wait until the last day — capacity is limited!)</span><span class="task-meta">HARD DEADLINE</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block milestone">
+      <div class="week-header">
+        <h3 class="week-title">Week 7 — Polish Advanced Draft for Mentor Match &amp; Build Audio Showcase</h3>
+        <span class="week-dates">Feb 13 – Feb 22, 2027 ★ MENTOR MATCH FEB 22</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w7-1"><span class="task-text"><strong>Complete citation verification pass:</strong> Manually verify every DOI, author, year, venue, and quoted number (zero hallucinated references!).</span><span class="task-meta">AI policy check</span></li>
+        <li><input type="checkbox" data-id="w7-2"><span class="task-text"><strong>Prepare non-anonymized advanced-stage draft</strong> (per New-to-ISMIR rules: <em>do NOT anonymize</em> for mentoring, must follow ISMIR 2027 6+N layout cleanly) and send immediately upon Feb 22 mentor introduction.</span><span class="task-meta">Feb 22 handoff</span></li>
+        <li><input type="checkbox" data-id="w7-3"><span class="task-text"><strong>Build Anonymized Supplementary Material HTML gallery:</strong> Curated audio examples (dry vs. mastered v7, bass-absent piano/guitar, bare unisons, multi-amp power chords, real vs. synth CQT visualizations) + clean anonymized code mirror on <code>anonymous.4open.science</code>.</span><span class="task-meta">Demo polish</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block deadline">
+      <div class="week-header">
+        <h3 class="week-title">Weeks 8–10 — Mentor Review Cycles, Abstract Lock &amp; Final ISMIR 2027 Submission</h3>
+        <span class="week-dates">Feb 23 – Mar 16, 2027 ★ MAR 9 ABSTRACT · MAR 16 PAPER (23:59 AoE)</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w8-1"><span class="task-text"><strong>Mar 5: Receive Mentor Review #1</strong> and execute rapid structural/clarity revisions; use <strong>Mar 6–9</strong> for Revision Cycle #2 + your <strong>1-hour live mentor meeting</strong>.</span><span class="task-meta">Mentoring peak</span></li>
+        <li><input type="checkbox" data-id="w8-2"><span class="task-text"><strong>Create Microsoft CMT account &amp; submit Abstract by Mar 9 (23:59 AoE):</strong> Lock final title, abstract, author metadata, subject areas, and <strong>explicitly declare Conflict of Interest (COI) with your New-to-ISMIR mentor</strong>.</span><span class="task-meta">HARD DEADLINE</span></li>
+        <li><input type="checkbox" data-id="w8-3"><span class="task-text"><strong>Double-blind anonymization audit:</strong> Remove author name/affiliation/acknowledgments/GitHub URLs, check for "our previous work", scrub PDF document metadata (<code>exiftool</code>/<code>pdftk</code>), verify all fonts embedded, check alt text, confirm ≤6 content pages.</span><span class="task-meta">Desk-reject guard</span></li>
+        <li><input type="checkbox" data-id="w8-4"><span class="task-text"><strong>Upload Final Full Paper PDF + Anonymized Supplementary Material by Mar 16 (23:59 AoE)</strong> (aim for Mar 15 to leave a 24h buffer!).</span><span class="task-meta">HARD DEADLINE</span></li>
+      </ul>
+    </div>
+
+    <div class="week-block">
+      <div class="week-header">
+        <h3 class="week-title">Post-Submission → Acceptance, Camera-Ready, Open Release &amp; ISMIR 2027 London</h3>
+        <span class="week-dates">Mar 17 – Sep 10, 2027 ★ JUN 2 DECISIONS · JUN 23 CAMERA-READY · SEP 6–10 LONDON</span>
+      </div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-id="w9-1"><span class="task-text"><strong>Mar 17 – Jun 2 (Review Window):</strong> Zero arXiv posting or public promotion! Prepare the clean public repo packaging, SoundFont download script (<code>fetch_soundfonts.py</code>), and Zenodo artifact staging in private.</span><span class="task-meta">Anonymity lock</span></li>
+        <li><input type="checkbox" data-id="w9-2"><span class="task-text"><strong>Jun 2 – Jun 23 (Camera-Ready &amp; Public Release):</strong> Incorporate all 3 reviews + meta-review; restore author metadata &amp; Acknowledgements (thank your New-to-ISMIR mentor!); tag GitHub releases (<code>v1.0-ismir2027</code>); publish dataset manifest/recipes/pretrained weights on <strong>Zenodo (CC BY 4.0 + DOI)</strong>; upload camera-ready by <strong>Jun 23</strong>.</span><span class="task-meta">Archival lock</span></li>
+        <li><input type="checkbox" data-id="w9-3"><span class="task-text"><strong>Jun – Jul (Funding, Registration &amp; LBD Demo):</strong> Register before author deadline; apply for <strong>ISMIR 2027 student/financial support</strong> + university undergrad travel grant; submit a <strong>2+1 page ISMIR 2027 LBD + 5-min interactive generator tool demo video</strong> (~Jul) to showcase the tool live in London (or serve as a backup showcase).</span><span class="task-meta">Travel &amp; LBD</span></li>
+        <li><input type="checkbox" data-id="w9-4"><span class="task-text"><strong>Sep 6–10, 2027 (ISMIR 2027 at QMUL, London):</strong> Deliver oral/poster presentation + live interactive demo of the generator tool and 6-head chord predictions!</span><span class="task-meta">Finish line ★</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SECTION 7: SOLO UNDERGRADUATE & ARTIFACT RELEASE GUIDE -->
+  <section class="sec" id="undergrad">
+    <p class="sec-num">Section 07 · First-Time Solo Undergraduate &amp; Open-Artifact Playbook</p>
+    <h2>Self-Publishing Survival Guide &amp; Artifact Release Standards</h2>
+    <p class="measure">
+      Submitting to ISMIR for the first time as a solo/self-publishing undergraduate is completely viable—ISMIR's double-blind review judges the work strictly on scientific rigor, novelty, and reusable insights, and the <strong>New-to-ISMIR program was built specifically for researchers in your exact position</strong>. Follow these operational rules so no administrative or legal detail trips you up.
+    </p>
+
+    <div class="grid-3">
+      <div class="panel teal">
+        <h3>1. Maximizing New-to-ISMIR</h3>
+        <ul class="clean teal">
+          <li><strong>Eligibility is 100% clear:</strong> No prior ISMIR papers as first author, no co-author who has been a meta-reviewer.</li>
+          <li><strong>Send a finished draft on Feb 22:</strong> Mentors give vastly better feedback on a polished 6-page paper with real tables than on an outline.</li>
+          <li><strong>Ask targeted questions in your Mar 6–9 1-hr call:</strong> Ask specifically: <em>"Where would an ISMIR meta-reviewer push back hardest?"</em> and <em>"Does the balance between generator mechanics (§3) and ACR proof (§4–5) feel right?"</em></li>
+          <li><strong>Don't forget CMT COI:</strong> Declare your mentor as a Conflict of Interest on CMT on Mar 9.</li>
+        </ul>
+      </div>
+
+      <div class="panel cobalt">
+        <h3>2. Registration, Grants &amp; Hybrid Backup</h3>
+        <ul class="clean">
+          <li><strong>Author registration is mandatory:</strong> At least one author must register by the author deadline or the accepted paper is automatically withdrawn.</li>
+          <li><strong>Financial support paths:</strong> Apply for ISMIR 2027's official <strong>student / financial support grants</strong> (explicitly announced in the 2027 CFP) AND your university's undergraduate conference travel award (often covers airfare + hotel + student registration!).</li>
+          <li><strong>Hybrid format safety net:</strong> ISMIR 2027 is hybrid—if travel funding or scheduling blocks London, remote presenters can attend and present live online in their assigned session.</li>
+        </ul>
+      </div>
+
+      <div class="panel amber">
+        <h3>3. Dataset &amp; Code Release Legal Hygiene</h3>
+        <ul class="clean">
+          <li><strong>SoundFont licenses:</strong> Never bundle GPL/restricted <code>.sf2</code> files inside a CC BY 4.0 Zenodo tarball. Ship a deterministic <code>scripts/fetch_soundfonts.py</code> + SHA-256 checksums + full attribution table from <code>sound_design.py</code>.</li>
+          <li><strong>Symbolic source licenses:</strong> Verify Chordonomicon, POP909, RWC, and ChoCo/Jazz licenses permit releasing derived Markov transition tables (and cite every source dataset explicitly!).</li>
+          <li><strong>Fulfill every promise:</strong> ISMIR ethics mandate that any code, weights, or dataset promised in the paper MUST go live publicly upon acceptance (tag <code>v1.0-ismir2027</code> + Zenodo DOI before Jun 23).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;">Pre-Submission Anonymization &amp; Sanity Command Checklist (Run Mar 14–15)</h3>
+    <pre class="cmd"># 1. Check anonymized LaTeX source &amp; code mirror for accidental identity leaks
+grep -rniE "shojha|ucla|github\.com/[a-zA-Z0-9_-]+|arxiv\.org/abs/26" paper_ismir2027/ anon_repo/
+
+# 2. Verify all fonts are embedded in the compiled PDF &amp; check exact page count (content &lt;= 6p)
+pdffonts paper_ismir2027/main.pdf
+pdfinfo paper_ismir2027/main.pdf | grep -E "Pages|Author|Creator|Title"
+
+# 3. Verify zero overlap certificate &amp; dual-backend parity before freezing artifacts
+python3 tools/check_corpus_overlap.py --real-manifest chord_data_1217/manifest.txt
+python3 tools/verify_parity.py --songs 2 --stress-songs 0</pre>
+  </section>
+
+  <footer>
+    <span>MASTER_PLAN.html · Generated Dec 30, 2026 · Source files: V6_ZEROSHOT_PERFORMANCE_ANALYSIS.md, V6_1_NEXT_STEPS.md, 2027_submission_plan.html, tismir_readiness.md</span>
+    <span>Target: ISMIR 2027 (London, UK · Sep 6–10, 2027)</span>
+  </footer>
+</main>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'ismir2027_master_plan_checks_v1';
+  const boxes = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+
+  function loadState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function updateProgress() {
+    const total = boxes.length;
+    const done = boxes.filter(b => b.checked).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    fill.style.width = pct + '%';
+    text.textContent = `${done} / ${total} (${pct}%)`;
+  }
+
+  const state = loadState();
+  boxes.forEach(box => {
+    const id = box.getAttribute('data-id');
+    if (state[id]) {
+      box.checked = true;
+      box.closest('li').classList.add('done');
+    }
+    box.addEventListener('change', () => {
+      const cur = loadState();
+      cur[id] = box.checked;
+      saveState(cur);
+      box.closest('li').classList.toggle('done', box.checked);
+      updateProgress();
+    });
+  });
+
+  document.getElementById('resetChecksBtn').addEventListener('click', () => {
+    if (!confirm('Reset all checklist checkboxes?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    boxes.forEach(b => {
+      b.checked = false;
+      b.closest('li').classList.remove('done');
+    });
+    updateProgress();
+  });
+
+  let expanded = false;
+  const expandBtn = document.getElementById('expandAllBtn');
+  expandBtn.addEventListener('click', () => {
+    expanded = !expanded;
+    document.querySelectorAll('details.qa').forEach(d => { d.open = expanded; });
+    expandBtn.textContent = expanded ? 'Collapse All Q&A' : 'Expand All Q&A';
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>

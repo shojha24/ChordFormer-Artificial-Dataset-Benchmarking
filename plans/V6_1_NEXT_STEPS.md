@@ -1,7 +1,7 @@
 # V6.1 Next Steps: Eliminating Confounds, Clean 1-to-1 Verification, and Drafting the New Paper
 
 **Date:** December 2026  
-**Scope:** Roadmap from our current `v6.1` empirical milestone to a **confound-free, publication-grade paper** centered on (1) the modular GM-only probabilistic composition generator and its design/synthesis techniques, and (2) its flagship Automatic Chord Recognition (ACR) verification under strict 1-to-1 `(0.5, 10.0)` parity with the original ChordFormer architecture (retaining `5` and `1` chord qualities) and **zero logit adjustment**.
+**Scope:** Roadmap from our current `v6.1` empirical milestone to a **confound-free, publication-grade ISMIR 2027 paper** centered on (1) the modular GM-only probabilistic composition generator and its design/synthesis techniques, and (2) its flagship Automatic Chord Recognition (ACR) verification under strict 1-to-1 `(0.5, 10.0)` parity with Akram et al.'s official ChordFormer implementation (`mwaseemrandhawa/ChordFormer`, `confor_head16.py`, retaining `5` and `1` chord qualities) and **zero logit adjustment**.
 
 ---
 
@@ -11,11 +11,11 @@ Across `v2 → v6.1`, we have already demonstrated two core results on the 1,217
 1. **Standalone Sim-to-Real Realism (Zero-Shot `pretrain_v6_1`):** `78.16%` Root / `77.40%` MIREX / `75.30%` MajorMinor / `70.05%` Triads / `62.31%` Sevenths / `57.04%` Tetrads, with `2.64%` Root+Quality Class Accuracy (exceeding the real-only Control's `2.08%`) and zero-shot `sus2` (`20.33%`), `dim` (`45.73%`), `aug` (`38.30%`), and Head 4 `9th` Macro-F1 (`34.12%`) outperforming the real-only Control.
 2. **Strict 1-to-1 `(1.0, 1.0)` Parity + Rare-Chord Lift (`ft_v6_1_ctrl` vs. Real Control `(1.0, 1.0)`):** With zero replay, uniform LR, and zero logit adjustment, `ft_v6_1_ctrl` achieved `+0.15%` Root (`84.82%` vs. `84.67%`), parity on Thirds (`81.85%` vs. `81.84%`) and Quality-Only Frame Acc (`63.96%` vs. `63.92%`), higher frame accuracy on all 6 CRF heads (`Bass 86.39%` vs. `85.37%`), and a **`+26%` relative gain in Root+Quality Class Accuracy** (`2.62%` vs. `2.08%`).
 
-However, a full audit of our prior draft (`probabilistic-composition-generator/paper/main.pdf`) and our current training codebase (`confor_head16.py`, `finetune_real_fold.py`, `pretrain_synthetic.py`) shows **four categories of confounds** that would invite immediate reviewer pushback if left unresolved:
+However, a full audit of our prior draft (`probabilistic-composition-generator/paper/main.pdf`), Akram et al.'s official GitHub repository (`https://github.com/mwaseemrandhawa/ChordFormer`), and our current training codebase (`confor_head16.py`, `complex_chord.py`, `finetune_real_fold.py`, `pretrain_synthetic.py`) shows **four categories of issues** to resolve before final runs:
 1. **Symbolic & DSP Data Leakage:** Pop/rock transition priors currently come from McGill Billboard + Isophonics (via ChoCo), which overlap directly with the 1,217-song test corpus.
-2. **ChordFormer Architecture Divergence:** `confor_head16.py` diverges from Akram et al. (IEEE TASLP 2026) in 4 concrete architectural ways (`num_heads=16` vs. `4`, GroupNorm vs. BatchNorm, conv-first vs. MHSA-first, and missing relative positional encoding).
-3. **Training & Loss Asymmetries:** `confor_head16.py` and `finetune_real_fold.py` differ in default `val_metric`, LR schedules, batch sizes, `ReweightedLoss` hard clamps (`b7_clamp`, `triad_clamp`, `ninth_clamp`), SpecAugment usage, replay/discriminative-LR defaults, and a silent train-from-scratch fallback bug when `--pretrained_path` is missing.
-4. **Outdated Framing in `paper/main.pdf`:** The old draft frames the contribution around aggressive rare-chord upweighting (and apologizes for a `-1.90 pp` MIREX drop) while describing the legacy v1/v2 Java/FluidR3 generator rather than the v6.1 GM-only + C++20 `pcg_native` framework.
+2. **Exact Audit vs. `mwaseemrandhawa/ChordFormer` (Good News + 4 Real Differences):** Direct code diff confirmed our Conformer backbone (`num_heads=16`, `GroupNorm`, `convolution_first=True`, no RelPos, `AdamW`) is **already byte-for-byte identical** to Akram's official repo (`confor_head16.py`) — those differences exist only between Akram's paper text and their own public repo. The **4 real differences** vs. Akram's repo are: (a) `triad_limit=8` (`5`/`1` — intentional), (b) 3 local `ReweightedLoss` heuristic clamps (`b7_clamp`, `triad_clamp`, `ninth_clamp`), (c) `complex_chord.py` mapping `maj6`/`min6`/`6 → bb7` instead of Akram's `add_13` (which also caused a hidden weight mismatch against `data/cross_subpart_weight{0..4}.pkl`!), and (d) `batch_size=36` / `bfloat16` AMP / `--val_metric` default.
+3. **Training & Loss Asymmetries:** `confor_head16.py` and `finetune_real_fold.py` differ in default `val_metric`, LR schedules, heuristic loss clamps, SpecAugment usage, replay/discriminative-LR defaults, and a silent train-from-scratch fallback bug when `--pretrained_path` is missing.
+4. **Outdated Framing in `paper/main.pdf`:** The old draft frames the contribution around aggressive rare-chord upweighting (and apologizes for a `-1.90 pp` MIREX drop) while describing the legacy v1/v2 Java/FluidR3 generator rather than the v6.1 GM-only + C++20 `pcg_native` (and verified Python/FFmpeg parity) framework.
 
 This document lays out the exact audit findings, the new paper framing, and the prioritized execution plan to close every confound before running the final paper experiments.
 
@@ -42,21 +42,18 @@ To replace McGill Billboard and Isophonics without losing pop/rock harmonic real
 
 ---
 
-### 1.2 ChordFormer Architecture Parity Gap (Akram et al. 2026 vs. `confor_head16.py`)
+### 1.2 Verified Parity Audit vs. Akram et al.'s Official Repository (`mwaseemrandhawa/ChordFormer`)
 
-`paper/main.pdf` §4.1 already noted that our codebase diverged from Akram et al. (IEEE TASLP 2026). To match the original ChordFormer architecture **exactly** (while keeping `triad_limit=8` / `124` logits so `5` and `1` chord qualities remain supported), we audited `confor_head16.py` lines 45–50, 390–495, and 530–590:
+Direct inspection of `https://github.com/mwaseemrandhawa/ChordFormer` (`confor_head16.py`, `README.MD`, `complex_chord.py`, `mir/nn/train.py`) confirmed a major finding: **all four architectural differences previously flagged against Akram's TASLP paper text (`num_heads=16`, `use_group_norm=True`, `convolution_first=True`, no relative positional encoding, and unused `final_fc1`) are ALREADY 100% identical to Akram's official public GitHub repository.** No backbone rewrite (`confor_orig.py`) is needed — we cite both Akram et al. (IEEE TASLP 2026) and their official repository `confor_head16.py`.
 
-| Architectural Component | Original ChordFormer (Akram et al. 2026) | Current `confor_head16.py` | Required Change |
-| :--- | :--- | :--- | :--- |
-| **Input & Stem** | 252-bin CQT padded to 256 (`d_model=256`), `N_L=4`, `d_ff=1024`, conv kernel `31`, dropout `0.1` | Matches (`confor_head16.py:486`, `:547`) | Keep as-is. |
-| **Attention Heads** | **`num_heads = 4`** (`d_k = 64`) | **`num_heads = 16`** (`d_k = 16`) (`confor_head16.py:486`) | Change to `num_heads = 4`. |
-| **Conv Module Norm** | **`BatchNorm1d`** (`use_group_norm = False`) | **1-group `GroupNorm`** (`use_group_norm = True`, `confor_head16.py:445`) | Change to `use_group_norm = False` (`BatchNorm1d`). |
-| **Layer Sub-block Order** | **MHSA-first** (`convolution_first = False`) | **Conv-first** (`convolution_first = True`, `confor_head16.py:446`) | Change to `convolution_first = False`. |
-| **Positional Encoding** | **Relative Positional Encoding** (Transformer-XL / Shaw-style in MHSA) | **None** (`nn.MultiheadAttention` with no positional encoding) | Implement relative positional multi-head self-attention inside `ConformerLayer` (matching torchaudio/ESPnet/Akram et al. Conformer MHSA). |
-| **Unused Layer** | None | Unused `self.final_fc1 = nn.Linear(192, 124)` (`confor_head16.py:487`) | Remove unused `final_fc1`. |
-| **Output Vocabulary** | 6 triads (`100` logits) | **8 triads (`124` logits: adds `5` and `1`)** (`confor_head16.py:45–50`) | **Keep `triad_limit=8` (`124` logits)** — explicitly document as the sole intentional extension over Akram et al. |
+#### The 4 Real Differences vs. `mwaseemrandhawa/ChordFormer`
 
-> **Implementation note:** Implement this cleanly in a new module (e.g., `confor_orig.py` or a `--arch orig` switch in `confor_head16.py`) so historical `head16` checkpoints remain loadable while all new paper runs use the exact Akram et al. + `{5, 1}` architecture. Verify parameter count and a forward/backward unit test before launching pretraining.
+| # | Difference | Akram Official Repo (`mwaseemrandhawa/ChordFormer`) | Our Local Repo | Action for ISMIR 2027 |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | **Triad Vocabulary** | `triad_limit = 6` (`100` logits) | `triad_limit = 8` (`124` logits: adds `5` and `1`) | **Keep `triad_limit = 8`** as the sole intentional vocabulary extension, applied identically to Control & Fine-Tuned. |
+| **2** | **`ReweightedLoss` Heuristic Clamps** | Pure `pow(max / N, power)` clipped at `max_clip` — **no heuristic clamps** (`confor_head16.py:41–55`). | 3 custom floor clamps default `True` (`confor_head16.py:74–114`):<br>• `b7_clamp`: raises `b7` from `1.843 → 3.602` (`min(max(0.8·w[7], 3.5), 0.85·w[7])`)<br>• `ninth_clamp`: raises `9` from `4.302 → 6.000` (`min(6.0, 0.6·min(w[#9], w[b9]))`)<br>• `triad_clamp`: raises `min` `1.678 → 2.000`, `sus4` `5.521 → 6.684`, `5` `4.976 → 5.981`. | **Disable all 3 clamps** (`b7_clamp=False, triad_clamp=False, ninth_clamp=False`) on **both** Control `(0.5, 10.0)` and Fine-Tuned `(0.5, 10.0)` for exact Akram formula parity. |
+| **3** | **`complex_chord.py` `maj6` / `min6` / `6` Mapping & Stale `.pkl` Bug** | Maps `maj6`, `min6`, and `6` → **`ThirteenthTypes.add_13`** (Head 6, `L80–81, 115`), keeping `bb7` exclusively for `dim7`. | Maps `maj6`, `min6`, and `6` → **`SeventhTypes.add_bb7`** (Head 3, `L80–81, 120`). **Hidden bug caught:** `data/cross_subpart_weight0..4.pkl` still holds Akram's old counts (`bb7=4,378`, `13=141,165`) while `jams_xchord.h5d` actually has `bb7=185,746` (`1.71%`) and `13=46,690` (`0.43%`) — over-weighting `bb7` (`10.0` vs true `6.55`) and under-weighting `13` (`6.74` vs true `10.0`)! | **Revert `maj6`, `min6`, `6` → `ThirteenthTypes.add_13`** (matching Akram's repo, giving Head 6 ~4.5× more frames & orthogonal 7th/6th representation), rebuild `jams_xchord.h5d` (~30s, labels only), and recompute `cross_subpart_weight{0..4}.pkl` directly from the new `jams_xchord.h5d`. |
+| **4** | **Training Hyperparameters** | `batch_size=24`, `float32`, `val_metric=loss` (`mir/nn/train.py:265`), 5-fold LR `{1e-3:60, 1e-4:30, 1e-5:30, 1e-6:10}`, `early_end_epochs=5`. | `batch_size=36`, `bfloat16` AMP, `confor_head16.py` defaults `--val_metric macro_f1`, 5-fold LR `{1e-3:28, 1e-4:15, 1e-5:10, 1e-6:5}`, `early_end_epochs=5`. | Pass **`--val_metric loss`** everywhere (matching Akram's repo); keep `batch_size=36`, `bfloat16` AMP, and `early_end_epochs=5` **100% identical** between Control & Fine-Tuned (and document `batch_size=36` / `bfloat16` cleanly). |
 
 ---
 
@@ -145,19 +142,14 @@ Auditing `paper/main.pdf` §4.3, `confor_head16.py:53–120, 680–754`, `pretra
    - Ingest **Chordonomicon** (pop/rock subset) + **POP909** (and optionally **RWC Popular**), keeping existing Jazz priors.
    - Write & run `tools/check_corpus_overlap.py` to deduplicate against the 1,217-song benchmark manifest and certify **0 overlapping songs**.
    - Re-verify transition matrices and ensure 100-song pre-flight label distributions (`N ~4.5%`, `inv ~2%`, `sus2/dim/aug/5/1` targets, `P(b7|maj)`) remain in the `v6.1` operating-point corridor.
-2. **Implement Exact Original ChordFormer Architecture + `{5, 1}` (in `ChordFormer-Artificial-Dataset-Benchmarking`):**
-   - Add `confor_orig.py` (or `--arch orig` in `confor_head16.py`) with:
-     - `num_heads = 4` (`d_k = 64`)
-     - `use_group_norm = False` (`BatchNorm1d`)
-     - `convolution_first = False` (MHSA-first)
-     - Relative positional encoding in MHSA (Transformer-XL / Shaw-style)
-     - Unused `final_fc1` removed
-     - `triad_limit = 8` (`124` logits, retaining `5` and `1`)
-   - Add a quick sanity-check script confirming forward/backward pass, parameter count, and `bfloat16` AMP stability.
+2. **Align Chord Taxonomy & Weight Pickles with Akram's Official Repo (in `ChordFormer-Artificial-Dataset-Benchmarking`):**
+   - Keep `confor_head16.py`'s Conformer backbone as-is (already 100% identical to `mwaseemrandhawa/ChordFormer`, retaining `triad_limit=8` for `5` and `1`).
+   - Revert `maj6`, `min6`, and `6` in `complex_chord.py` from `SeventhTypes.add_bb7` back to `ThirteenthTypes.add_13` (matching Akram's repo, giving Head 6 ~4.5× more frames and eliminating the stale `.pkl` mismatch).
+   - Rebuild `dataset/jams_xchord.h5d` (labels only, ~30s) and recompute `data/cross_subpart_weight{0..4}.pkl` directly from the regenerated `jams_xchord.h5d`.
 3. **Eliminate Training Script Confounds:**
-   - Expose `--no_b7_clamp --no_triad_clamp --no_ninth_clamp` cleanly in both `confor_head16.py` (or `train_control.py`) and `finetune_real_fold.py`, and set all three clamps **OFF** for both runs.
+   - Expose `--no_b7_clamp --no_triad_clamp --no_ninth_clamp` cleanly in both `confor_head16.py` and `finetune_real_fold.py`, and set all three clamps **OFF** for both runs (matching Akram's pure `ReweightedLoss`).
    - Harden `finetune_real_fold.py:172` so a missing `--pretrained_path` raises `FileNotFoundError` instead of silently training from scratch.
-   - Standardize `--batch_size 36`, `--val_metric loss`, `early_end_epochs = 5`, identical real-domain augmentation, `--replay_ratio 0.0`, and `--no_discriminative_lr`.
+   - Standardize `--batch_size 36`, `--val_metric loss` (matching Akram's `mir/nn/train.py:265`), `early_end_epochs = 5`, identical real-domain augmentation, `--replay_ratio 0.0`, and `--no_discriminative_lr`.
 
 ### Phase 2: Clean Non-Leaked Corpus Generation & Pre-Flight Gate
 1. **100-Song Pre-Flight Run (`v7` / clean-prior `v6.1`):**
@@ -167,7 +159,7 @@ Auditing `paper/main.pdf` §4.3, `confor_head16.py:53–120, 680–754`, `pretra
    - Render 5,000 songs using the C++20 `pcg_native` backend, build `synth_cqt` and `synth_xchord` HDF5s, and record exact render time and corpus hours for the paper.
 
 ### Phase 3: Flagship 1-to-1 `(0.5, 10.0)` Experimental Matrix
-All runs use the **exact same `confor_orig` architecture** (`H=4, BatchNorm, MHSA-first, RelPos, triad_limit=8`), **`ReweightedLoss(power=0.5, max_clip=10.0)` with all 3 heuristic clamps OFF**, **`batch_size=36`**, **`val_metric=loss`**, and **zero logit adjustment (`tau=0.0`)**:
+All runs use the **exact `mwaseemrandhawa/ChordFormer` `confor_head16.py` backbone** (`NL=4, d=256, H=16, GroupNorm, conv-first, triad_limit=8`, with `maj6/min6/6 → add_13`), **pure `ReweightedLoss(power=0.5, max_clip=10.0)` with all 3 heuristic clamps OFF and freshly computed `cross_subpart_weight{0..4}.pkl`**, **`batch_size=36`**, **`val_metric=loss`**, and **zero logit adjustment (`tau=0.0`)**:
 
 | Run | Purpose | Key Settings |
 | :--- | :--- | :--- |
