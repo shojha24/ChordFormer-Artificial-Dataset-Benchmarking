@@ -11,13 +11,13 @@ if os.path.isdir(os.path.join(GEN_ROOT, "acr-target-5k")):
     DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-5k/pop-rock-labels")
     DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-5k/jazz-labels")
     DEFAULT_TOTAL_SONGS = 5000
-    DEFAULT_POP_COUNT = 3250
+    DEFAULT_POP_COUNT = len(list(Path(DEFAULT_POP_DIR).glob("song_*.json"))) if os.path.isdir(DEFAULT_POP_DIR) else 4250
 else:
     DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-10k/naturalistic/audio")
     DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-10k/pop-rock-labels")
     DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-10k/jazz-labels")
     DEFAULT_TOTAL_SONGS = 10000
-    DEFAULT_POP_COUNT = 6500
+    DEFAULT_POP_COUNT = len(list(Path(DEFAULT_POP_DIR).glob("song_*.json"))) if os.path.isdir(DEFAULT_POP_DIR) else 8500
 
 DEFAULT_OUT_LAB_DIR = "/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking/data/synth_naturalistic_lab"
 

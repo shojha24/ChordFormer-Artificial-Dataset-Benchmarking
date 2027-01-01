@@ -1,11 +1,16 @@
 import os
 import sys
+from pathlib import Path
 import pickle
 import time
 import numpy as np
 import torch
 import numba
 from sklearn.metrics import f1_score, recall_score, accuracy_score, precision_recall_fscore_support
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 from confor_head16 import ChordNet
 from mir.nn.train import NetworkInterface
@@ -71,7 +76,7 @@ def broadcast_triad_quality_bias(b_qual):
         b97[1 + (q - 1) * 12 : 1 + q * 12] = b_qual[q]
     return b97
 
-def extract_or_load_logits(cache_path='cache_data/eval_test_cache_5folds.pkl', recompute=False, max_songs=None):
+def extract_or_load_logits(cache_path='cache_data/eval_test_cache_5folds.pkl', recompute=False, max_songs=None, model_pattern='chordformer_head16_synth_ft_s%d.best'):
     if not recompute and os.path.exists(cache_path):
         print(f"Loading cached inference outputs from {cache_path}...")
         with open(cache_path, 'rb') as f:
@@ -92,7 +97,7 @@ def extract_or_load_logits(cache_path='cache_data/eval_test_cache_5folds.pkl', r
         if max_songs is not None:
             test_ids = test_ids[:max_songs]
         print(f"Fold {fold}: running inference on {len(test_ids)} test songs...")
-        model_name = f'chordformer_head16_synth_ft_s{fold}.best'
+        model_name = (model_pattern % fold) if '%d' in model_pattern else model_pattern
         model = NetworkInterface(ChordNet(None, triad_only=False), model_name, load_checkpoint=True)
 
         fold_songs = []
@@ -409,7 +414,9 @@ def run_calibration_experiment(args=None):
     penalty = args.penalty if args else 2.0
     passes = args.passes if args else 2
 
-    fold_data = extract_or_load_logits(cache_path=cache_path, recompute=recompute, max_songs=max_songs)
+    model_pattern = args.model_pattern if args else 'chordformer_head16_synth_ft_s%d.best'
+
+    fold_data = extract_or_load_logits(cache_path=cache_path, recompute=recompute, max_songs=max_songs, model_pattern=model_pattern)
 
     print("\n" + "=" * 80)
     print(f"STAGE 1 & 2: 5-FOLD NESTED CROSS-FITTING OF PER-CLASS BIASES (CRF Penalty = {penalty:.1f})")
@@ -479,6 +486,20 @@ def run_calibration_experiment(args=None):
             m_mean, m_std = np.mean(vals_m), np.std(vals_m)
             f_mean, f_std = np.mean(vals_f), np.std(vals_f)
             print(f"{c_name:<8} | {m_mean:+6.3f} ± {m_std:5.3f} (range: [{min(vals_m):+5.2f}, {max(vals_m):+5.2f}]) | {f_mean:+6.3f} ± {f_std:5.3f} (range: [{min(vals_f):+5.2f}, {max(vals_f):+5.2f}])")
+
+    # Save mean fitted biases across folds for eval_heads.py
+    bias_out = args.bias_out if (args and hasattr(args, 'bias_out')) else 'cache_data/calibrated_biases.pkl'
+    if bias_out:
+        os.makedirs(os.path.dirname(bias_out) or '.', exist_ok=True)
+        mean_biases = {
+            'marginal': {h: np.mean([fitted_biases_marginal[f][h] for f in range(5)], axis=0).astype(np.float32) for h, _ in head_configs},
+            'f1_ascent': {h: np.mean([fitted_biases_f1[f][h] for f in range(5)], axis=0).astype(np.float32) for h, _ in head_configs},
+            'per_fold_marginal': fitted_biases_marginal,
+            'per_fold_f1_ascent': fitted_biases_f1,
+        }
+        with open(bias_out, 'wb') as f_b:
+            pickle.dump(mean_biases, f_b)
+        print(f"\nSaved fitted biases to {bias_out}")
 
     # Evaluate on the 5-fold cross-validated out-of-sample test set across alpha sweep and F1-ascent
     print("\n" + "=" * 80)
@@ -677,10 +698,12 @@ class TeeLogger:
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description="Post-Hoc Cross-Fitted Bias Calibration and Pareto Frontier Evaluation")
+    parser.add_argument('--model_pattern', type=str, default='chordformer_head16_synth_ft_s%d.best', help='Model checkpoint pattern for 5 folds (e.g. chordformer_head16_synth_ft_v3_s%%d.best)')
     parser.add_argument('--penalty', type=float, default=2.0, help='CRF Viterbi switching penalty (default: 2.0)')
     parser.add_argument('--cache_path', type=str, default='cache_data/eval_test_cache_5folds.pkl', help='Path to cached inference outputs')
     parser.add_argument('--recompute_cache', action='store_true', help='Recompute out-of-sample inference cache')
     parser.add_argument('--save_report', type=str, default='eval_bias_calibration_report.txt', help='Path to save full text evaluation report')
+    parser.add_argument('--bias_out', type=str, default='cache_data/calibrated_biases.pkl', help='Path to save fitted biases pickle')
     parser.add_argument('--passes', type=int, default=2, help='Coordinate ascent passes on macro-F1 (default: 2)')
     parser.add_argument('--max_songs', type=int, default=None, help='Max test songs per fold (optional quick check)')
     args = parser.parse_args()

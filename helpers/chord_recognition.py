@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from confor_head16 import ChordNet,chord_limit,ChordNetCNN
 from mir.nn.train import NetworkInterface
 from extractors.cqt import CQTV2,SimpleChordToID
@@ -6,7 +13,6 @@ from extractors.xhmm_ismir import XHMMDecoder
 import numpy as np
 from io_new.chordlab_io import ChordLabIO
 from settings import DEFAULT_SR,DEFAULT_HOP_LENGTH
-import sys
 
 MODEL_NAMES = ['chordformer_head16(1.0,1.0)_s%d.best' % i for i in range(5)]
 
