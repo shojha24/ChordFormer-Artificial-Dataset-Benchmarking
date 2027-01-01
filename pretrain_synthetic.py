@@ -22,14 +22,35 @@ def pretrain_synthetic(
     num_workers=8,
     save_name='chordformer_head16_synth_pretrain',
     learning_rates_dict=None,
-    total_songs=5000,
-    val_count=500,
+    total_songs=None,
+    val_count=None,
     seed=42,
     load_checkpoint=True,
-    early_end_epochs=5,
+    early_end_epochs=3,
+    val_metric='loss',
 ):
+    storage_x = FramedH5DataStorage('synth_naturalistic_cqt')
+    storage_y = FramedH5DataStorage('synth_naturalistic_xchord')
+    storage_x.load_meta()
+    storage_y.load_meta()
+
+    if total_songs is None or total_songs <= 0:
+        total_songs = storage_x.total_song_count
+    if val_count is None or val_count <= 0:
+        # Cap validation holdout at 500 songs (sufficient for stable validation, avoids slow per-epoch eval)
+        val_count = min(500, max(100, int(total_songs * 0.1)))
+
     if learning_rates_dict is None:
-        learning_rates_dict = {1e-3: 15, 1e-4: 10, 1e-5: 5}
+        # Schedule accounting for 12 pitch shifts (SHIFT_LOW=-5 to SHIFT_HIGH=6):
+        # 1 epoch = ceil(train_songs * 12 / batch_size)
+        # For 10k corpus (~9,500 train songs @ batch 36): 1 epoch ≈ 3,167 mini-batches.
+        #   3 + 2 + 1 = 6 epochs ≈ 19,000 mini-batches total (~684k audio frames)
+        # For 5k corpus (~4,500 train songs @ batch 36): 1 epoch = 1,500 mini-batches.
+        #   4 + 2 + 1 = 7 epochs ≈ 10,500 mini-batches total (Spec 18: prevents synthetic rigidity)
+        if total_songs >= 8000:
+            learning_rates_dict = {1e-3: 3, 1e-4: 2, 1e-5: 1}
+        else:
+            learning_rates_dict = {1e-3: 4, 1e-4: 2, 1e-5: 1}
 
     print(f"=== Stage 1: Synthetic Pretraining ({save_name}) ===")
     print(f"Total songs: {total_songs} (Train: {total_songs - val_count}, Val: {val_count})")
@@ -38,11 +59,6 @@ def pretrain_synthetic(
     indices = np.random.RandomState(seed).permutation(total_songs)
     train_indices = indices[:-val_count]
     val_indices = indices[-val_count:]
-
-    storage_x = FramedH5DataStorage('synth_naturalistic_cqt')
-    storage_y = FramedH5DataStorage('synth_naturalistic_xchord')
-    storage_x.load_meta()
-    storage_y.load_meta()
 
     print(f"Loaded storage: {storage_x.total_song_count} songs in synth_naturalistic_cqt")
 
@@ -94,6 +110,7 @@ def pretrain_synthetic(
         round_per_val=-1,
         early_end_epochs=early_end_epochs,
         val_batch_size=val_batch_size,
+        val_metric=val_metric,
     )
     print(f"Pretraining complete. Checkpoint saved to cache_data/{save_name}.best.sdict")
 
@@ -105,9 +122,30 @@ if __name__ == '__main__':
     parser.add_argument('--save_name', type=str, default='chordformer_head16_synth_pretrain', help='Model save name')
     parser.add_argument('--no_load_checkpoint', action='store_true', help='Do not resume from existing checkpoint')
     parser.add_argument('--quick_test', action='store_true', help='Run a quick 1-epoch test')
+    parser.add_argument('--total_songs', type=int, default=None, help='Total songs in synthetic dataset (default: auto-detect)')
+    parser.add_argument('--val_count', type=int, default=None, help='Held-out validation songs count (default: auto min 500 or 10 percent)')
+    parser.add_argument('--early_end_epochs', type=int, default=3, help='Patience epochs before early stopping an LR phase (default: 3)')
+    parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
+    parser.add_argument('--epochs_1e3', type=int, default=None, help='Epochs for 1e-3 phase (default: 4 for 5k corpus, 3 for 10k)')
+    parser.add_argument('--epochs_1e4', type=int, default=None, help='Epochs for 1e-4 phase (default: 2)')
+    parser.add_argument('--epochs_1e5', type=int, default=None, help='Epochs for 1e-5 phase (default: 1)')
     args = parser.parse_args()
 
-    lr_schedule = {1e-3: 1, 1e-4: 1} if args.quick_test else {1e-3: 15, 1e-4: 10, 1e-5: 5}
+    if args.quick_test:
+        lr_schedule = {1e-3: 1, 1e-4: 1}
+    elif any(ep is not None for ep in (args.epochs_1e3, args.epochs_1e4, args.epochs_1e5)):
+        e3 = args.epochs_1e3 if args.epochs_1e3 is not None else 4
+        e4 = args.epochs_1e4 if args.epochs_1e4 is not None else 2
+        e5 = args.epochs_1e5 if args.epochs_1e5 is not None else 1
+        lr_schedule = {}
+        if e3 > 0:
+            lr_schedule[1e-3] = e3
+        if e4 > 0:
+            lr_schedule[1e-4] = e4
+        if e5 > 0:
+            lr_schedule[1e-5] = e5
+    else:
+        lr_schedule = None
 
     pretrain_synthetic(
         batch_size=args.batch_size,
@@ -115,5 +153,9 @@ if __name__ == '__main__':
         num_workers=args.num_workers,
         save_name=args.save_name,
         learning_rates_dict=lr_schedule,
+        total_songs=args.total_songs,
+        val_count=args.val_count,
+        early_end_epochs=args.early_end_epochs,
+        val_metric=args.val_metric,
         load_checkpoint=not args.no_load_checkpoint,
     )

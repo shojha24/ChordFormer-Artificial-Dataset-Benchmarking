@@ -52,7 +52,7 @@ chord_limit=ChordTypeLimit(
 
 class ReweightedLoss(nn.Module):
 
-    def __init__(self,counter=None,power=0.5,max_clip=10.0,gpu=False,triad_only=False):
+    def __init__(self,counter=None,power=0.5,max_clip=10.0,min_clip=None,b7_clamp=False,triad_clamp=False,ninth_clamp=False,gpu=False,triad_only=False):
         super(ReweightedLoss, self).__init__()
         self.weight=[None]*6
         if(counter is not None):
@@ -64,8 +64,58 @@ class ReweightedLoss(nn.Module):
                 raw_ratio = self.weight[i].max() / self.weight[i].clamp(min=1.0)
                 self.weight[i]=torch.pow(raw_ratio,power)
                 self.weight[i][self.weight[i]>max_clip]=max_clip
-                if(gpu==True):
-                    self.weight[i]=self.weight[i].cuda()
+                if(min_clip is not None):
+                    self.weight[i][self.weight[i]<min_clip]=min_clip
+
+            # 1. b7 clamp: Head 3 (7th extension, index 2 in weight list)
+            # In Head 3: index 0=N, index 1=7, index 2=b7, index 3=bb7.
+            # Avoid severe underweighting of b7 relative to 7 and bb7 by clamping b7 weight.
+            # Safety bound: b7 is strictly capped to never exceed 85% of 7 and remains far below bb7 (10.0).
+            if(b7_clamp and self.weight[2] is not None and len(self.weight[2]) > 2):
+                b7_floor = max(self.weight[2][1].item() * 0.8, 3.5)
+                b7_floor = min(b7_floor, self.weight[2][1].item() * 0.85)
+                if self.weight[2][2] < b7_floor:
+                    self.weight[2][2] = b7_floor
+
+            # 2. ninth clamp: Head 4 (9th extension, index 3 in weight list)
+            # In Head 4: index 0=N, index 1=9, index 2=#9, index 3=b9.
+            # Protect natural 9 from swamping by N without overpenalizing rare altered 9ths (#9, b9).
+            # Safety bound: natural 9 is strictly bounded below 60% of the rare altered classes (10.0).
+            if(ninth_clamp and self.weight[3] is not None and len(self.weight[3]) > 3):
+                min_rare_9 = min(self.weight[3][2].item(), self.weight[3][3].item())
+                ninth_floor = min(6.0, min_rare_9 * 0.60)
+                if self.weight[3][1] < ninth_floor:
+                    self.weight[3][1] = ninth_floor
+
+            # 3. triad clamp: Head 1 (Triad Quality, index 0 in weight list)
+            # Protect intermediate classes sus4, 5, and min from being absorbed into maj (1.0).
+            # Safety bound: sus4 and 5 are strictly bounded below all rare triads (sus2, dim, aug at 10.0, 1 at ~7.0).
+            if(triad_clamp and self.weight[0] is not None and len(self.weight[0]) > 84):
+                min_rare_triad = min(
+                    self.weight[0][1 + 3*12].item(),  # sus2 (10.0)
+                    self.weight[0][1 + 4*12].item(),  # dim (10.0)
+                    self.weight[0][1 + 5*12].item(),  # aug (10.0)
+                    self.weight[0][1 + 7*12].item()   # 1 (~7.04)
+                )
+                sus4_floor = min(6.8, min_rare_triad * 0.95)
+                for idx in range(1 + 2*12, 1 + 3*12):
+                    if self.weight[0][idx] < sus4_floor:
+                        self.weight[0][idx] = sus4_floor
+
+                five_floor = min(6.0, min_rare_triad * 0.85)
+                for idx in range(1 + 6*12, 1 + 7*12):
+                    if self.weight[0][idx] < five_floor:
+                        self.weight[0][idx] = five_floor
+
+                min_floor = 2.0
+                for idx in range(1 + 1*12, 1 + 2*12):
+                    if self.weight[0][idx] < min_floor:
+                        self.weight[0][idx] = min_floor
+
+            if(gpu==True):
+                for i in range(6):
+                    if self.weight[i] is not None:
+                        self.weight[i]=self.weight[i].cuda()
         self.triad_only=triad_only
 
 
@@ -420,15 +470,15 @@ class ChordConformer(torch.nn.Module):
 class ChordNet(NetworkBehavior):
 
     def __init__(self,cross_subpart_counter,triad_only=False,chord_limit=chord_limit,
-                 power=0.5,max_clip=10.0,discriminative_lr=False,lr_scales=None):
+                 power=0.5,max_clip=10.0,min_clip=None,b7_clamp=False,triad_clamp=False,ninth_clamp=False,discriminative_lr=False,lr_scales=None):
         super(ChordNet, self).__init__()
         self.triad_only=triad_only
         self.chord_limit=chord_limit
         self.discriminative_lr=discriminative_lr
         self.lr_scales=lr_scales or {
-            'bottom_layers': 1.0,
+            'bottom_layers': 0.2,
             'top_layers': 0.5,
-            'head': 0.1,
+            'head': 1.0,
         }
 
         self.hidden_dim1=192
@@ -438,10 +488,7 @@ class ChordNet(NetworkBehavior):
         self.final_fc1=nn.Linear(self.hidden_dim1,self.output_dim1+self.output_dim2)
 
         #self.loss_calc=FocalLoss(gamma=2.0)
-        if(cross_subpart_counter is not None):
-            self.loss_reweight=ReweightedLoss(cross_subpart_counter,power=power,max_clip=max_clip,gpu=self.use_gpu,triad_only=triad_only)
-        else:
-            self.loss_reweight=None
+        self.loss_reweight=ReweightedLoss(cross_subpart_counter,power=power,max_clip=max_clip,min_clip=min_clip,b7_clamp=b7_clamp,triad_clamp=triad_clamp,ninth_clamp=ninth_clamp,gpu=self.use_gpu,triad_only=triad_only)
 
     def get_optimizer(self):
         if not self.discriminative_lr:
@@ -462,7 +509,7 @@ class ChordNet(NetworkBehavior):
         param_groups = [
             {
                 'params': [p for p in bottom_params if p.requires_grad],
-                'lr_scale': self.lr_scales.get('bottom_layers', 1.0),
+                'lr_scale': self.lr_scales.get('bottom_layers', 0.2),
                 'name': 'bottom_conformer'
             },
             {
@@ -472,7 +519,7 @@ class ChordNet(NetworkBehavior):
             },
             {
                 'params': [p for p in head_params if p.requires_grad],
-                'lr_scale': self.lr_scales.get('head', 0.1),
+                'lr_scale': self.lr_scales.get('head', 1.0),
                 'name': 'classification_head'
             },
         ]
@@ -556,8 +603,7 @@ class ChordNetCNN(NetworkBehavior):
         self.final_fc1=nn.Linear(self.audio_feature_block.output_size,self.output_dim1+self.output_dim2)
 
         #self.loss_calc=FocalLoss(gamma=2.0)
-        if(cross_subpart_counter is not None):
-            self.loss_reweight=ReweightedLoss(cross_subpart_counter,power=1.0,max_clip=1.0,gpu=self.use_gpu,triad_only=triad_only)
+        self.loss_reweight=ReweightedLoss(cross_subpart_counter,power=1.0,max_clip=1.0,gpu=self.use_gpu,triad_only=triad_only)
     def init_hidden(self,batch_size,hidden_dim):
         c_0=torch.zeros(2,batch_size,hidden_dim//2)
         h_0=torch.zeros(2,batch_size,hidden_dim//2)
@@ -623,16 +669,29 @@ if __name__ == '__main__':
     import argparse
     import pickle
 
-    parser = argparse.ArgumentParser(description="Stage 2: Real Dataset Training for ChordFormer (Baseline & Reweighted)")
-    parser.add_argument('slice_id', type=int, help='Slice / Fold ID (0..4, or -1 for all folds)')
+    parser = argparse.ArgumentParser(description="Real Dataset Control Training for ChordFormer (Pure Akram ReweightedLoss)")
+    parser.add_argument('slice_id', type=int, help='Slice / Fold ID (0..4, or -1 for full dataset)')
     parser.add_argument('--power', type=float, default=0.5, help='ReweightedLoss power exponent (default: 0.5)')
     parser.add_argument('--max_clip', type=float, default=10.0, help='ReweightedLoss max_clip limit (default: 10.0)')
+    parser.add_argument('--min_clip', type=float, default=None, help='ReweightedLoss min_clip floor (default: None)')
+    parser.add_argument('--b7_clamp', action='store_true', default=False, help='Enable legacy b7 weight clamp (default: OFF)')
+    parser.add_argument('--no_b7_clamp', action='store_true', help='Disable b7 weight clamp (already OFF by default)')
+    parser.add_argument('--triad_clamp', action='store_true', default=False, help='Enable legacy triad weight clamp (default: OFF)')
+    parser.add_argument('--no_triad_clamp', action='store_true', help='Disable triad weight clamp (already OFF by default)')
+    parser.add_argument('--ninth_clamp', action='store_true', default=False, help='Enable legacy ninth weight clamp (default: OFF)')
+    parser.add_argument('--no_ninth_clamp', action='store_true', help='Disable ninth weight clamp (already OFF by default)')
     parser.add_argument('--save_name', type=str, default=None, help='Model save name')
-    parser.add_argument('--batch_size', type=int, default=48, help='Batch size (default: 48)')
+    parser.add_argument('--batch_size', type=int, default=36, help='Batch size (default: 36, matches fine-tuning)')
     parser.add_argument('--val_batch_size', type=int, default=1, help='Validation batch size (default: 1)')
-    parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
+    parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
+    parser.add_argument('--early_end_epochs', type=int, default=5, help='Early stopping patience in epochs (default: 5)')
     parser.add_argument('--num_workers', type=int, default=8, help='Worker threads (default: 8)')
+    parser.add_argument('--no_load_checkpoint', action='store_true', help='Train from scratch instead of resuming existing checkpoint')
     args = parser.parse_args()
+
+    use_b7_clamp = args.b7_clamp and not args.no_b7_clamp
+    use_triad_clamp = args.triad_clamp and not args.no_triad_clamp
+    use_ninth_clamp = args.ninth_clamp and not args.no_ninth_clamp
 
     slice_id = args.slice_id
     if slice_id >= 5 or slice_id < -1:
@@ -678,10 +737,23 @@ if __name__ == '__main__':
     val_provider.link(storage_y, ComplexChordShifter(), subrange=val_indices)
 
     save_name = args.save_name or ('chordformer_head16(%.1f,%.1f)_s%d' % (args.power, args.max_clip, slice_id))
-    print(f"Training {save_name} with ReweightedLoss(power={args.power}, max_clip={args.max_clip})...")
+    print(
+        f"Training {save_name} with ReweightedLoss(power={args.power}, max_clip={args.max_clip}, "
+        f"clamps=(b7={use_b7_clamp}, triad={use_triad_clamp}, ninth={use_ninth_clamp})), "
+        f"batch_size={args.batch_size}, val_metric={args.val_metric}, early_end_epochs={args.early_end_epochs}..."
+    )
 
-    net = ChordNet(cross_subpart_counter, triad_only=False, power=args.power, max_clip=args.max_clip)
-    trainer = NetworkInterface(net, save_name, load_checkpoint=True)
+    net = ChordNet(
+        cross_subpart_counter,
+        triad_only=False,
+        power=args.power,
+        max_clip=args.max_clip,
+        min_clip=args.min_clip,
+        b7_clamp=use_b7_clamp,
+        triad_clamp=use_triad_clamp,
+        ninth_clamp=use_ninth_clamp,
+    )
+    trainer = NetworkInterface(net, save_name, load_checkpoint=not args.no_load_checkpoint)
     print(trainer)
 
     trainer.train_supervised(
@@ -692,7 +764,7 @@ if __name__ == '__main__':
         round_per_print=10,
         round_per_save=500,
         round_per_val=-1,
-        early_end_epochs=5,
+        early_end_epochs=args.early_end_epochs,
         val_batch_size=args.val_batch_size,
         val_metric=args.val_metric,
     )
