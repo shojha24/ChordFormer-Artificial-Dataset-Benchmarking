@@ -1,6 +1,14 @@
+import os
+import sys
+from pathlib import Path
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from mir.nn.train import NetworkInterface
 import mir.io as io
-import datasets
+import new_datasets as datasets
 from extractors.cqt import CQTV2,SimpleChordToID
 from mir import io,DataEntry
 from io_new.chordlab_io import ChordLabIO
@@ -13,9 +21,8 @@ if not hasattr(np, 'int'):
 if not hasattr(np, 'float'):
     np.float = float
 
-import os
 import mir_eval
-import acqa_mir
+from helpers import acqa_mir
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

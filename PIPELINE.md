@@ -316,7 +316,7 @@ Fits out-of-fold per-class biases directly on the 5 fine-tuned fold checkpoints 
 
 ```bash
 mkdir -p evals cf_mats
-python calibrate_biases.py \
+python helpers/calibrate_biases.py \
   --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" \
   --cache_path cache_data/eval_test_cache_5folds_v3.pkl \
   --recompute_cache \
@@ -363,7 +363,7 @@ python calibrate_biases.py \
 
 ### 6.3 Compare Against Real-Only 1217 Baseline
 ```bash
-python evaluate_synth_vs_baseline.py \
+python helpers/evaluate_synth_vs_baseline.py \
   --baseline evals/eval_heads_report.txt \
   --synth evals/eval_heads_synth_ft_v3_oof_report.txt \
   --out evals/eval_comparison_v3_summary.txt
@@ -422,10 +422,10 @@ python finetune_real_fold.py -1 \
   --val_metric loss --no_load_checkpoint
 
 # 5. Stage 3: Bias calibration, multi-head benchmark & MIREX/WCSR
-python calibrate_biases.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --cache_path cache_data/eval_test_cache_5folds_v3.pkl --recompute_cache --penalty 2.0 --bias_out cache_data/calibrated_biases_v3.pkl --save_report evals/eval_bias_calibration_v3_report.txt
+python helpers/calibrate_biases.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --cache_path cache_data/eval_test_cache_5folds_v3.pkl --recompute_cache --penalty 2.0 --bias_out cache_data/calibrated_biases_v3.pkl --save_report evals/eval_bias_calibration_v3_report.txt
 python eval_heads.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --crf_penalty 2.0 --tau 0.0 --save_path evals/eval_heads_synth_ft_v3_oof_report.txt --cm_dir cf_mats/confusion_matrices_synth_ft_v3_oof
 python eval_heads.py --model_pattern "chordformer_head16_synth_ft_v3_s%d.best" --crf_penalty 2.0 --bias_mode marginal --alpha 0.75 --bias_path cache_data/calibrated_biases_v3.pkl --save_path evals/eval_heads_synth_ft_v3_marg075_report.txt --cm_dir cf_mats/confusion_matrices_synth_ft_v3_marg075
-python evaluate_synth_vs_baseline.py --baseline evals/eval_heads_report.txt --synth evals/eval_heads_synth_ft_v3_oof_report.txt --out evals/eval_comparison_v3_summary.txt
+python helpers/evaluate_synth_vs_baseline.py --baseline evals/eval_heads_report.txt --synth evals/eval_heads_synth_ft_v3_oof_report.txt --out evals/eval_comparison_v3_summary.txt
 python val_chordformer_head16.py "chordformer_head16_synth_ft_v3_s%d.best" full --n_jobs 12
 python test_for_all_mirex.py "output/output_chordformer_head16_synth_ft_v3_s%d.best_hmm_full/jam/"
 mv eval_results.txt evals/eval_mirex_synth_ft_v3_results.txt && mv eval_detailed_breakdown.txt evals/eval_mirex_synth_ft_v3_breakdown.txt

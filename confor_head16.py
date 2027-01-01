@@ -52,7 +52,7 @@ chord_limit=ChordTypeLimit(
 
 class ReweightedLoss(nn.Module):
 
-    def __init__(self,counter=None,power=0.5,max_clip=10.0,min_clip=None,b7_clamp=True,triad_clamp=True,ninth_clamp=True,gpu=False,triad_only=False):
+    def __init__(self,counter=None,power=0.5,max_clip=10.0,min_clip=None,b7_clamp=False,triad_clamp=False,ninth_clamp=False,gpu=False,triad_only=False):
         super(ReweightedLoss, self).__init__()
         self.weight=[None]*6
         if(counter is not None):
@@ -470,7 +470,7 @@ class ChordConformer(torch.nn.Module):
 class ChordNet(NetworkBehavior):
 
     def __init__(self,cross_subpart_counter,triad_only=False,chord_limit=chord_limit,
-                 power=0.5,max_clip=10.0,min_clip=None,b7_clamp=True,triad_clamp=True,ninth_clamp=True,discriminative_lr=False,lr_scales=None):
+                 power=0.5,max_clip=10.0,min_clip=None,b7_clamp=False,triad_clamp=False,ninth_clamp=False,discriminative_lr=False,lr_scales=None):
         super(ChordNet, self).__init__()
         self.triad_only=triad_only
         self.chord_limit=chord_limit
@@ -669,18 +669,29 @@ if __name__ == '__main__':
     import argparse
     import pickle
 
-    parser = argparse.ArgumentParser(description="Stage 2: Real Dataset Training for ChordFormer (Baseline & Reweighted)")
-    parser.add_argument('slice_id', type=int, help='Slice / Fold ID (0..4, or -1 for all folds)')
+    parser = argparse.ArgumentParser(description="Real Dataset Control Training for ChordFormer (Pure Akram ReweightedLoss)")
+    parser.add_argument('slice_id', type=int, help='Slice / Fold ID (0..4, or -1 for full dataset)')
     parser.add_argument('--power', type=float, default=0.5, help='ReweightedLoss power exponent (default: 0.5)')
     parser.add_argument('--max_clip', type=float, default=10.0, help='ReweightedLoss max_clip limit (default: 10.0)')
     parser.add_argument('--min_clip', type=float, default=None, help='ReweightedLoss min_clip floor (default: None)')
-    parser.add_argument('--no_b7_clamp', action='store_true', help='Disable b7 weight clamp on 7th extension head')
+    parser.add_argument('--b7_clamp', action='store_true', default=False, help='Enable legacy b7 weight clamp (default: OFF)')
+    parser.add_argument('--no_b7_clamp', action='store_true', help='Disable b7 weight clamp (already OFF by default)')
+    parser.add_argument('--triad_clamp', action='store_true', default=False, help='Enable legacy triad weight clamp (default: OFF)')
+    parser.add_argument('--no_triad_clamp', action='store_true', help='Disable triad weight clamp (already OFF by default)')
+    parser.add_argument('--ninth_clamp', action='store_true', default=False, help='Enable legacy ninth weight clamp (default: OFF)')
+    parser.add_argument('--no_ninth_clamp', action='store_true', help='Disable ninth weight clamp (already OFF by default)')
     parser.add_argument('--save_name', type=str, default=None, help='Model save name')
-    parser.add_argument('--batch_size', type=int, default=48, help='Batch size (default: 48)')
+    parser.add_argument('--batch_size', type=int, default=36, help='Batch size (default: 36, matches fine-tuning)')
     parser.add_argument('--val_batch_size', type=int, default=1, help='Validation batch size (default: 1)')
-    parser.add_argument('--val_metric', type=str, default='macro_f1', choices=['macro_f1', 'macro', 'loss', 'composite'], help='Validation checkpoint selection metric (default: macro_f1)')
+    parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
+    parser.add_argument('--early_end_epochs', type=int, default=5, help='Early stopping patience in epochs (default: 5)')
     parser.add_argument('--num_workers', type=int, default=8, help='Worker threads (default: 8)')
+    parser.add_argument('--no_load_checkpoint', action='store_true', help='Train from scratch instead of resuming existing checkpoint')
     args = parser.parse_args()
+
+    use_b7_clamp = args.b7_clamp and not args.no_b7_clamp
+    use_triad_clamp = args.triad_clamp and not args.no_triad_clamp
+    use_ninth_clamp = args.ninth_clamp and not args.no_ninth_clamp
 
     slice_id = args.slice_id
     if slice_id >= 5 or slice_id < -1:
@@ -726,7 +737,11 @@ if __name__ == '__main__':
     val_provider.link(storage_y, ComplexChordShifter(), subrange=val_indices)
 
     save_name = args.save_name or ('chordformer_head16(%.1f,%.1f)_s%d' % (args.power, args.max_clip, slice_id))
-    print(f"Training {save_name} with ReweightedLoss(power={args.power}, max_clip={args.max_clip})...")
+    print(
+        f"Training {save_name} with ReweightedLoss(power={args.power}, max_clip={args.max_clip}, "
+        f"clamps=(b7={use_b7_clamp}, triad={use_triad_clamp}, ninth={use_ninth_clamp})), "
+        f"batch_size={args.batch_size}, val_metric={args.val_metric}, early_end_epochs={args.early_end_epochs}..."
+    )
 
     net = ChordNet(
         cross_subpart_counter,
@@ -734,9 +749,11 @@ if __name__ == '__main__':
         power=args.power,
         max_clip=args.max_clip,
         min_clip=args.min_clip,
-        b7_clamp=not args.no_b7_clamp,
+        b7_clamp=use_b7_clamp,
+        triad_clamp=use_triad_clamp,
+        ninth_clamp=use_ninth_clamp,
     )
-    trainer = NetworkInterface(net, save_name, load_checkpoint=True)
+    trainer = NetworkInterface(net, save_name, load_checkpoint=not args.no_load_checkpoint)
     print(trainer)
 
     trainer.train_supervised(
@@ -747,7 +764,7 @@ if __name__ == '__main__':
         round_per_print=10,
         round_per_save=500,
         round_per_val=-1,
-        early_end_epochs=5,
+        early_end_epochs=args.early_end_epochs,
         val_batch_size=args.val_batch_size,
         val_metric=args.val_metric,
     )

@@ -33,12 +33,11 @@ This document lays out the exact audit findings, the new paper framing, and the 
 
 #### Recommended Clean Pop/Rock Symbolic Sources (Zero Overlap with 1,217)
 To replace McGill Billboard and Isophonics without losing pop/rock harmonic realism (and to actually *strengthen* the paper by proving **cross-corpus symbolic-to-audio transfer**):
-1. **Chordonomicon (2024)** — ~666,000 songs with genre tags (`pop`, `rock`, `country`, `soul`, `alternative`, etc.) and chord progressions. Largest and cleanest primary pop/rock transition source; filter to pop/rock genres and deduplicate by normalized `(artist, title)` against all 1,217 test songs.
-2. **POP909** — 909 Mandarin pop songs with human-annotated chords and melodies (0% overlap with Western 1,217 corpus).
-3. **RWC Popular Music (100 songs)** & **Robbie Williams (65 songs)** (available in ChoCo, not part of the 1,217 benchmark).
-4. **Verification Gate:** Write a small script (`tools/check_corpus_overlap.py`) that hashes/fuzzy-matches `(artist, title)` between the symbolic prior source(s) and the 1,217-song test list and prints `0 overlapping songs` — include this certificate in the paper's Ethics/Reproducibility section.
+1. **Chordonomicon (2024)** — ~666,000 songs with genre tags (`pop`, `rock`, `country`, `soul`, `alternative`, etc.) and full-vocabulary chord progressions (including 9ths/11ths/13ths). Largest and cleanest primary pop/rock transition source; filter to pop/rock genres and deduplicate by normalized `(artist, title)` against all 1,217 test songs.
+2. **Full-vocabulary ChoCo pop/rock splits** (e.g., **Robbie Williams** 65 songs, strictly deduplicated against 1,217). *(Do **not** use RWC Popular Music — 96–100 tracks in the 1,217 benchmark are RWC-Pop; do **not** use POP909 CL — it omits extensions above 7ths and would dilute Stage 3 extension priors.)*
+3. **Verification Gate:** Run `tools/check_corpus_overlap.py` across all pop/rock and jazz sources against all 1,217 test songs and certify `0 overlapping songs` in the paper's Ethics/Reproducibility section.
 
-> **Why not fold-isolated Billboard/Isophonics extraction?** Extracting separate transition matrices per fold from `train_indices` would require generating and pretraining **5 separate 5,000-song corpora** (~5× compute) and still uses the same dataset family. Using **Chordonomicon + POP909/RWC (deduplicated)** is both **5× cheaper** and **scientifically stronger**, because the synthetic pretraining corpus has *zero* provenance from Billboard, Isophonics, or USPop2002.
+> **Why not fold-isolated Billboard/Isophonics extraction?** Extracting separate transition matrices per fold from `train_indices` would require generating and pretraining **5 separate 5,000-song corpora** (~5× compute) and still uses the same dataset family. Using deduplicated external full-vocabulary pop/rock corpora (e.g., **Chordonomicon**) is both **5× cheaper** and **scientifically stronger**, because the synthetic pretraining corpus has *zero* provenance from Billboard, Isophonics, USPop2002, or RWC-Pop.
 
 ---
 
@@ -117,7 +116,7 @@ Auditing `paper/main.pdf` §4.3, `confor_head16.py:53–120, 680–754`, `pretra
 1. **Abstract & Introduction** — Motivation for open, controllable, zero-copyright multitrack audio synthesis with exact frame-level chord ground truth; overview of the GM-only modular generator and headline zero-shot + 1-to-1 `(0.5, 10.0)` ACR results.
 2. **Related Work** — Synthetic music datasets (Slakh2100, CocoChorales, SynthTab, etc.), symbolic-to-audio rendering, and Automatic Chord Recognition (ChordFormer / Conformer-CRF / class-imbalance mitigation).
 3. **Probabilistic Composition Generator Architecture** *(Core Section)*
-   - Clean, deduplicated harmonic transition modeling (Chordonomicon / POP909 / RWC + Jazz) and bimodal natural/quota-driven operating points.
+   - Clean, deduplicated harmonic transition modeling (Chordonomicon / full-vocabulary pop/rock + deduplicated iReal Pro / Weimar Jazz) and bimodal natural/quota-driven operating points.
    - Macro-structure & sub-section 4/8-chord harmonic cell looping (`_generate_structured()`).
    - Multi-instrument voicing, bass-absent arrangements, articulation, and humanization (CC64 pedal lift on `1`, multi-amp `5` distortion).
    - Modular GM SoundFont synthesis + C++20 `pcg_native` backend + acoustic mastering (split-band dry low-end reverb, calibrated `compand`/EQ CQT bracketing, lossy codec chain).
@@ -139,7 +138,7 @@ Auditing `paper/main.pdf` §4.3, `confor_head16.py:53–120, 680–754`, `pretra
 
 ### Phase 1: Codebase & Leakage Cleanup (Before Any New Runs)
 1. **Replace Pop/Rock Symbolic Priors (in `probabilistic-composition-generator`):**
-   - Ingest **Chordonomicon** (pop/rock subset) + **POP909** (and optionally **RWC Popular**), keeping existing Jazz priors.
+   - Ingest deduplicated full-vocabulary pop/rock sources (e.g., **Chordonomicon** pop/rock subset + optional **Robbie Williams**; *no RWC-Pop, no POP909 CL*), keeping deduplicated iReal Pro + Weimar Jazz priors (`115` overlapping tracks excluded via `tools/overlap_exclude_jazz.txt`).
    - Write & run `tools/check_corpus_overlap.py` to deduplicate against the 1,217-song benchmark manifest and certify **0 overlapping songs**.
    - Re-verify transition matrices and ensure 100-song pre-flight label distributions (`N ~4.5%`, `inv ~2%`, `sus2/dim/aug/5/1` targets, `P(b7|maj)`) remain in the `v6.1` operating-point corridor.
 2. **Align Chord Taxonomy & Weight Pickles with Akram's Official Repo (in `ChordFormer-Artificial-Dataset-Benchmarking`):**

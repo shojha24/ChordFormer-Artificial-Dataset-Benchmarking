@@ -1,11 +1,16 @@
 import os
 import sys
+from pathlib import Path
 import pickle
 import time
 import numpy as np
 import torch
 import numba
 from sklearn.metrics import f1_score, recall_score, accuracy_score, precision_recall_fscore_support
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 from confor_head16 import ChordNet
 from mir.nn.train import NetworkInterface

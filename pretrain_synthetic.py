@@ -27,6 +27,7 @@ def pretrain_synthetic(
     seed=42,
     load_checkpoint=True,
     early_end_epochs=3,
+    val_metric='loss',
 ):
     storage_x = FramedH5DataStorage('synth_naturalistic_cqt')
     storage_y = FramedH5DataStorage('synth_naturalistic_xchord')
@@ -109,6 +110,7 @@ def pretrain_synthetic(
         round_per_val=-1,
         early_end_epochs=early_end_epochs,
         val_batch_size=val_batch_size,
+        val_metric=val_metric,
     )
     print(f"Pretraining complete. Checkpoint saved to cache_data/{save_name}.best.sdict")
 
@@ -123,6 +125,7 @@ if __name__ == '__main__':
     parser.add_argument('--total_songs', type=int, default=None, help='Total songs in synthetic dataset (default: auto-detect)')
     parser.add_argument('--val_count', type=int, default=None, help='Held-out validation songs count (default: auto min 500 or 10 percent)')
     parser.add_argument('--early_end_epochs', type=int, default=3, help='Patience epochs before early stopping an LR phase (default: 3)')
+    parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
     parser.add_argument('--epochs_1e3', type=int, default=None, help='Epochs for 1e-3 phase (default: 4 for 5k corpus, 3 for 10k)')
     parser.add_argument('--epochs_1e4', type=int, default=None, help='Epochs for 1e-4 phase (default: 2)')
     parser.add_argument('--epochs_1e5', type=int, default=None, help='Epochs for 1e-5 phase (default: 1)')
@@ -153,5 +156,6 @@ if __name__ == '__main__':
         total_songs=args.total_songs,
         val_count=args.val_count,
         early_end_epochs=args.early_end_epochs,
+        val_metric=args.val_metric,
         load_checkpoint=not args.no_load_checkpoint,
     )
