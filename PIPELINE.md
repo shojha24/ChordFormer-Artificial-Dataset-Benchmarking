@@ -161,13 +161,14 @@ print(f'  P(b7 | maj):    {100*np.mean(yv[m,2]==2):.2f}%')
 Pretrains the Conformer backbone (`confor_head16.py`) and 6 output heads from scratch (`--no_load_checkpoint`) over the 5,000-song synthetic corpus with SpecAugment + 12-semitone pitch shifting and unweighted cross-entropy:
 
 ```bash
-python pretrain_synthetic.py \
+mkdir -p logs
+/usr/bin/time -f "ELAPSED=%E" python pretrain_synthetic.py \
   --batch_size 36 \
   --num_workers 8 \
   --total_songs 5000 \
   --val_metric loss \
   --save_name chordformer_head16_synth_pretrain_v7 \
-  --no_load_checkpoint
+  --no_load_checkpoint 2>&1 | tee logs/pretrain_v7.log
 ```
 
 * **Dataset Split:** 4,500 train / 500 held-out val songs.
@@ -206,20 +207,23 @@ mv confusion_matrix.pdf cf_mats/confusion_matrix_zeroshot_v7.pdf
 
 > **1-to-1 Control Parity:** Every real-domain hyperparameter below matches `control-benchmark:PIPELINE.md` (Regime A: Pure Akram `(0.5, 10.0)` Control) identically — same `confor_head16.py` backbone, same `dataset/jams_{cqt,xchord}.h5d` and `data/cross_subpart_weight{0..4}.pkl`, same `train_eval_test_split.py` folds, pure `ReweightedLoss(power=0.5, max_clip=10.0)` with **all 3 local clamps OFF**, `batch_size=36`, `--val_metric loss`, `early_end_epochs=5`, uniform LR, and zero replay (`--replay_ratio 0.0`). Pretrained weight initialization is the **sole variable changed**.
 
-### 5.1 Primary Protocol: Confound-Free 1-to-1 Fine-Tuning `(0.5, 10.0)` (All 5 Folds)
+### 5.1 Primary Protocol: Confound-Free 1-to-1 Fine-Tuning `(0.5, 10.0)` (All 5 Folds, Logged Per Fold)
 
 ```bash
-python finetune_real_fold.py -1 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v7.best.sdict \
-  --save_prefix chordformer_head16_synth_ft_v7 \
-  --batch_size 36 \
-  --val_metric loss \
-  --early_end_epochs 5 \
-  --loss_power 0.5 \
-  --loss_max_clip 10.0 \
-  --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
-  --replay_ratio 0.0 --replay_floor 0.0 --no_discriminative_lr \
-  --no_load_checkpoint
+mkdir -p logs
+for fold in 0 1 2 3 4; do
+  /usr/bin/time -f "ELAPSED=%E" python finetune_real_fold.py $fold \
+    --pretrained_path cache_data/chordformer_head16_synth_pretrain_v7.best.sdict \
+    --save_prefix chordformer_head16_synth_ft_v7 \
+    --batch_size 36 \
+    --val_metric loss \
+    --early_end_epochs 5 \
+    --loss_power 0.5 \
+    --loss_max_clip 10.0 \
+    --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+    --replay_ratio 0.0 --replay_floor 0.0 --no_discriminative_lr \
+    --no_load_checkpoint 2>&1 | tee "logs/ft_v7_s${fold}.log"
+done
 ```
 
 * **Safety Check:** Missing `--pretrained_path` raises `FileNotFoundError` (never silently falls back to training from scratch).
@@ -299,14 +303,63 @@ python helpers/calibrate_biases.py \
 
 ---
 
+## Step 7: ISMIR Reviewer-Rigor Audits & Generator Design Ablations
+
+Run these audits after both fresh 5-fold Control (`control-benchmark:PIPELINE.md`) and 5-fold Fine-Tuned `v7` have completed to generate all statistical proofs, weight-drift tables, compute curves, and Figure 2/Table 3 data required by `plans/MASTER_PLAN.html`:
+
+### 7.1 Song-Level Bootstrap 95% CIs, Paired Wilcoxon $p$-Values & Segmentation ($S_{\text{under}}, S_{\text{over}}$)
+```bash
+python helpers/statistical_rigor_audit.py \
+  --ctrl_jam_dir "output/output_chordformer_head16_ctrl_v7_s%d.best_hmm_full/jam/" \
+  --ft_jam_dir "output/output_chordformer_head16_synth_ft_v7_s%d.best_hmm_full/jam/" \
+  --n_boot 1000 --seed 42 \
+  --out_report evals/stat_rigor_ctrl_vs_ft_v7.txt \
+  --out_json evals/stat_rigor_ctrl_vs_ft_v7.json
+```
+
+### 7.2 Stage 1 → Stage 2 Layer & Per-Head Weight-Drift Audit
+```bash
+python helpers/weight_drift_audit.py \
+  --pretrained_path cache_data/chordformer_head16_synth_pretrain_v7.best.sdict \
+  --ft_pattern "cache_data/chordformer_head16_synth_ft_v7_s%d.best.sdict" \
+  --out_report evals/weight_drift_v7.txt \
+  --out_json evals/weight_drift_v7.json
+```
+
+### 7.3 Training Curves, Gradient Steps & GPU-Hour Compute Transparency
+```bash
+python helpers/training_curve_audit.py \
+  --pretrain_logs logs/pretrain_v7.log \
+  --ctrl_logs logs/ctrl_v7_s0.log logs/ctrl_v7_s1.log logs/ctrl_v7_s2.log logs/ctrl_v7_s3.log logs/ctrl_v7_s4.log \
+  --extended_ctrl_logs logs/ctrl_v7_s0_extended.log \
+  --ft_logs logs/ft_v7_s0.log logs/ft_v7_s1.log logs/ft_v7_s2.log logs/ft_v7_s3.log logs/ft_v7_s4.log \
+  --out_report evals/training_curves_compute_v7.txt \
+  --out_json evals/training_curves_compute_v7.json \
+  --out_plot evals/training_curves_v7.pdf
+```
+
+### 7.4 Zero-Leakage Fold-0 Training-Split Real CQT Reference (730 Songs, For Figure 2)
+```bash
+python helpers/fold0_cqt_reference.py --fold 0 --out_json evals/real_fold0_train_cqt_ref.json
+```
+
+### 7.5 Focused 3-Knob Generator Design Ablations (Table 3)
+In `/home/shojha/probabilistic-composition-generator`, generate 3 compact ablation corpora (2,500–5,000 songs each) isolating each generator design axis, then run Steps 2–4 above (`pretrain_synthetic.py` → zero-shot 1,217 eval) under distinct `--save_name` tags:
+1. **Ablation A (Acoustic Mastering — Dry GM vs. Calibrated DSP):** Re-run Step 3 audio projection (`tools/project_condition_corpus.py`) with `--no-reverb --no-production-fx --no-power-chord-distortion --no-noise-floor --no-codec-aug --detune-cents 0.0` → pretrain as `chordformer_head16_synth_pretrain_v7_dry`.
+2. **Ablation B (Macro-Structure — Un-Looped vs. 4/8-Chord Looping):** Re-run Step 1 (`target_corpus_gen.py`) with `--macro-structure-rate 0.0` → pretrain as `chordformer_head16_synth_pretrain_v7_noloop`.
+3. **Ablation C (Operating Point — 100% Natural vs. Bimodal `0.60`):** Re-run Step 1 (`target_corpus_gen.py`) with `--bimodal-natural-ratio 1.0` → pretrain as `chordformer_head16_synth_pretrain_v7_natural`.
+
+---
+
 ## Output Directory Convention
 
 | Directory | Contents |
 | :--- | :--- |
 | `dataset/` | HDF5 feature & label datasets (`jams_*.h5d`, `synth_naturalistic_*.h5d`) |
 | `cache_data/` | Model checkpoints (`.sdict`), extractor caches (`CQTV2/`, `FrameCount/`), bias & logit caches (`.pkl`) |
+| `logs/` | Saved training stdout & timing logs (`pretrain_v7.log`, `ctrl_v7_s*.log`, `ft_v7_s*.log`) for curve & compute audits |
 | `output/` | HMM-decoded `.lab` chord predictions per model (`output_<model>_hmm_<dict>/jam/`) |
-| `evals/` | All evaluation text reports (`eval_heads_*.txt`, `eval_mirex_*.txt`, `eval_comparison_*.txt`) |
+| `evals/` | All evaluation reports, statistical rigor tables, weight-drift JSONs, and training-curve figures |
 | `cf_mats/` | All CSV confusion matrix directories (`confusion_matrices_*/`) and MIREX confusion matrix plots (`confusion_matrix_*.png/.pdf`) |
-| `helpers/` | Supporting utilities (`recompute_fold_weights.py`, `evaluate_synth_vs_baseline.py`, `calibrate_biases.py`, etc.) |
+| `helpers/` | Supporting utilities (`recompute_fold_weights.py`, `statistical_rigor_audit.py`, `weight_drift_audit.py`, `training_curve_audit.py`, `fold0_cqt_reference.py`, `evaluate_synth_vs_baseline.py`, `calibrate_biases.py`) |
 | `tests/` | Regression & Akram-parity test suite (`pytest -v tests/test_confound_free_pipeline.py`) |

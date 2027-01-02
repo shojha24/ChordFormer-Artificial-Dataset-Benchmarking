@@ -685,6 +685,7 @@ if __name__ == '__main__':
     parser.add_argument('--val_batch_size', type=int, default=1, help='Validation batch size (default: 1)')
     parser.add_argument('--val_metric', type=str, default='loss', choices=['loss', 'macro_f1', 'macro', 'composite'], help='Validation checkpoint selection metric (default: loss)')
     parser.add_argument('--early_end_epochs', type=int, default=5, help='Early stopping patience in epochs (default: 5)')
+    parser.add_argument('--epoch_mult', type=int, default=1, help='Multiplier for LR schedule epoch counts (default: 1; use 2 for extended equal-compute Fold-0 control check)')
     parser.add_argument('--num_workers', type=int, default=8, help='Worker threads (default: 8)')
     parser.add_argument('--no_load_checkpoint', action='store_true', help='Train from scratch instead of resuming existing checkpoint')
     args = parser.parse_args()
@@ -756,11 +757,12 @@ if __name__ == '__main__':
     trainer = NetworkInterface(net, save_name, load_checkpoint=not args.no_load_checkpoint)
     print(trainer)
 
+    lr_schedule = {lr: ep * args.epoch_mult for lr, ep in {1e-3: 28, 1e-4: 15, 1e-5: 10, 1e-6: 5}.items()}
     trainer.train_supervised(
         train_provider,
         val_provider,
         batch_size=args.batch_size,
-        learning_rates_dict={1e-3: 28, 1e-4: 15, 1e-5: 10, 1e-6: 5},
+        learning_rates_dict=lr_schedule,
         round_per_print=10,
         round_per_save=500,
         round_per_val=-1,
