@@ -284,7 +284,18 @@ mv confusion_matrix.pdf cf_mats/confusion_matrix_synth_ft_v7.pdf
 ```
 
 ### 6.3 Compare Against Fresh Real-Only Control `(0.5, 10.0)`
+
+> **Cross-Branch Sync Note:** If you ran Control on the `control-benchmark` branch and **committed** its evaluation reports there before switching back to `pretrained-dataset-ablations`, pull those committed Control files into your working tree first. (`logs/`, `output/`, and `dataset/*.h5d` are gitignored, so `logs/ctrl_v7_s*.log` and `output/output_chordformer_head16_ctrl_v7_s%d.best_hmm_full/jam/` stay on disk automatically across `git checkout`.)
+
 ```bash
+# Only needed if Control reports were committed on control-benchmark:
+git checkout control-benchmark -- \
+  evals/eval_heads_ctrl_v7_oof_report.txt \
+  evals/eval_mirex_ctrl_v7_results.txt \
+  evals/eval_mirex_ctrl_v7_breakdown.txt \
+  evals/real_fold0_train_cqt_ref.json
+
+# Run 1-to-1 6-head comparison against fresh Control:
 python helpers/evaluate_synth_vs_baseline.py \
   --baseline evals/eval_heads_ctrl_v7_oof_report.txt \
   --synth evals/eval_heads_synth_ft_v7_oof_report.txt \
