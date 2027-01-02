@@ -89,29 +89,32 @@ python helpers/recompute_fold_weights.py
 
 ### Regime A (Primary): Pure Akram Reweighted Control `(0.5, 10.0)` — Zero Clamps
 
-Applies Akram et al.'s exact square-root inverse-frequency weighting $w_k = \min((\max_j N_j / N_k)^{0.5}, 10.0)$ with all 3 local heuristic clamps OFF:
+Applies Akram et al.'s exact square-root inverse-frequency weighting $w_k = \min((\max_j N_j / N_k)^{0.5}, 10.0)$ with all 3 local heuristic clamps OFF. Always capture stdout and wall-clock time to `logs/` for the training-curve & compute-transparency audit in Step 5:
 
 ```bash
+mkdir -p logs
+
 # Single fold (e.g. Fold 0)
-python confor_head16.py 0 \
+/usr/bin/time -f "ELAPSED=%E" python confor_head16.py 0 \
   --power 0.5 --max_clip 10.0 \
   --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
   --batch_size 36 --val_metric loss --early_end_epochs 5 \
   --save_name "chordformer_head16_ctrl_v7_s0" \
-  --no_load_checkpoint
+  --no_load_checkpoint 2>&1 | tee logs/ctrl_v7_s0.log
 
 # All 5 folds sequentially:
 for fold in 0 1 2 3 4; do
-  python confor_head16.py $fold \
+  /usr/bin/time -f "ELAPSED=%E" python confor_head16.py $fold \
     --power 0.5 --max_clip 10.0 \
     --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
     --batch_size 36 --val_metric loss --early_end_epochs 5 \
     --save_name "chordformer_head16_ctrl_v7_s${fold}" \
-    --no_load_checkpoint
+    --no_load_checkpoint 2>&1 | tee "logs/ctrl_v7_s${fold}.log"
 done
 ```
 
 * **Saved Checkpoints:** `cache_data/chordformer_head16_ctrl_v7_s{0..4}.best.sdict`
+* **Saved Logs:** `logs/ctrl_v7_s{0..4}.log`
 * **LR Schedule:** `{1e-3: 28, 1e-4: 15, 1e-5: 10, 1e-6: 5}` with `early_end_epochs=5` (trains strictly to validation convergence).
 
 ### Regime B (Optional Companion): Unweighted Control `(1.0, 1.0)`
@@ -119,17 +122,35 @@ done
 Clips every class weight to `1.0` (standard unweighted cross-entropy across all 6 heads):
 
 ```bash
+mkdir -p logs
 for fold in 0 1 2 3 4; do
-  python confor_head16.py $fold \
+  /usr/bin/time -f "ELAPSED=%E" python confor_head16.py $fold \
     --power 0.0 --max_clip 1.0 --min_clip 1.0 \
     --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
     --batch_size 36 --val_metric loss --early_end_epochs 5 \
     --save_name "chordformer_head16_ctrl_unweighted_s${fold}" \
-    --no_load_checkpoint
+    --no_load_checkpoint 2>&1 | tee "logs/ctrl_unweighted_s${fold}.log"
 done
 ```
 
 * **Saved Checkpoints:** `cache_data/chordformer_head16_ctrl_unweighted_s{0..4}.best.sdict`
+
+### Regime C (ISMIR Reviewer Check): Fold-0 Extended-Epoch / Equal-Compute Control
+
+Refutes the reviewer objection *"Control might have matched Fine-Tuned if trained for more epochs/steps."* Runs Fold 0 with `2×` epoch budget (`--epoch_mult 2`) and relaxed early stopping (`--early_end_epochs 20`) to verify that real-only validation loss strictly plateaus (or overfits) rather than continuing to climb:
+
+```bash
+mkdir -p logs
+/usr/bin/time -f "ELAPSED=%E" python confor_head16.py 0 \
+  --power 0.5 --max_clip 10.0 \
+  --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+  --batch_size 36 --val_metric loss \
+  --early_end_epochs 20 --epoch_mult 2 \
+  --save_name "chordformer_head16_ctrl_v7_s0_extended" \
+  --no_load_checkpoint 2>&1 | tee logs/ctrl_v7_s0_extended.log
+```
+
+* **Saved Checkpoint & Log:** `cache_data/chordformer_head16_ctrl_v7_s0_extended.best.sdict` and `logs/ctrl_v7_s0_extended.log`
 
 ---
 
@@ -171,14 +192,59 @@ python helpers/evaluate_synth_vs_baseline.py \
 
 ---
 
+## Step 5: ISMIR Reviewer-Rigor Audits
+
+Run these audits to generate the zero-leakage Fold-0 CQT reference (Figure 2), Control convergence/compute logs, and paired statistical significance tables (`plans/MASTER_PLAN.html`):
+
+### 5.1 Zero-Leakage Fold-0 Training-Split Real CQT Reference (730 Songs, For Figure 2)
+```bash
+python helpers/fold0_cqt_reference.py --fold 0 --out_json evals/real_fold0_train_cqt_ref.json
+```
+
+### 5.2 Control Training Curves, Gradient Steps & GPU-Hour Compute Transparency
+Run standalone on Control + Extended-Epoch Control logs immediately after Step 2 (or pass `--pretrain_logs` and `--ft_logs` as well once `pretrained-dataset-ablations` finishes for the combined Figure):
+```bash
+# Control-only convergence & extended-epoch plateau audit:
+python helpers/training_curve_audit.py \
+  --ctrl_logs logs/ctrl_v7_s0.log logs/ctrl_v7_s1.log logs/ctrl_v7_s2.log logs/ctrl_v7_s3.log logs/ctrl_v7_s4.log \
+  --extended_ctrl_logs logs/ctrl_v7_s0_extended.log \
+  --out_report evals/training_curves_compute_ctrl_v7.txt \
+  --out_json evals/training_curves_compute_ctrl_v7.json \
+  --out_plot evals/training_curves_ctrl_v7.pdf
+
+# Combined Control vs. Pretrain + Fine-Tune figure (once both branches have logs):
+python helpers/training_curve_audit.py \
+  --pretrain_logs logs/pretrain_v7.log \
+  --ctrl_logs logs/ctrl_v7_s0.log logs/ctrl_v7_s1.log logs/ctrl_v7_s2.log logs/ctrl_v7_s3.log logs/ctrl_v7_s4.log \
+  --extended_ctrl_logs logs/ctrl_v7_s0_extended.log \
+  --ft_logs logs/ft_v7_s0.log logs/ft_v7_s1.log logs/ft_v7_s2.log logs/ft_v7_s3.log logs/ft_v7_s4.log \
+  --out_report evals/training_curves_compute_v7.txt \
+  --out_json evals/training_curves_compute_v7.json \
+  --out_plot evals/training_curves_v7.pdf
+```
+
+### 5.3 Song-Level Bootstrap 95% CIs, Paired Wilcoxon $p$-Values & Segmentation ($S_{\text{under}}, S_{\text{over}}$)
+Once HMM `.lab` predictions exist for both Control and Fine-Tuned `v7`:
+```bash
+python helpers/statistical_rigor_audit.py \
+  --ctrl_jam_dir "output/output_chordformer_head16_ctrl_v7_s%d.best_hmm_full/jam/" \
+  --ft_jam_dir "output/output_chordformer_head16_synth_ft_v7_s%d.best_hmm_full/jam/" \
+  --n_boot 1000 --seed 42 \
+  --out_report evals/stat_rigor_ctrl_vs_ft_v7.txt \
+  --out_json evals/stat_rigor_ctrl_vs_ft_v7.json
+```
+
+---
+
 ## Output Directory Convention
 
 | Directory | Contents |
 | :--- | :--- |
 | `dataset/` | HDF5 feature & label datasets (`jams_cqt.h5d`, `jams_xchord.h5d`) |
 | `cache_data/` | Model checkpoints (`.sdict`) and extractor caches (`CQTV2/`, `FrameCount/`) |
+| `logs/` | Saved training stdout & timing logs (`ctrl_v7_s*.log`, `ctrl_v7_s0_extended.log`) for curve & compute audits |
 | `output/` | HMM-decoded `.lab` chord predictions (`output_<model>_hmm_<dict>/jam/`) |
-| `evals/` | All evaluation text reports (`eval_heads_*.txt`, `eval_mirex_*.txt`, `eval_comparison_*.txt`) |
+| `evals/` | All evaluation reports, statistical rigor tables, training-curve figures, and Fold-0 CQT reference JSONs |
 | `cf_mats/` | All CSV confusion matrix directories (`confusion_matrices_*/`) and MIREX confusion matrix plots (`confusion_matrix_*.png/.pdf`) |
-| `helpers/` | Supporting utilities (`recompute_fold_weights.py`, `evaluate_synth_vs_baseline.py`, etc.) |
+| `helpers/` | Supporting utilities (`recompute_fold_weights.py`, `statistical_rigor_audit.py`, `weight_drift_audit.py`, `training_curve_audit.py`, `fold0_cqt_reference.py`, `evaluate_synth_vs_baseline.py`) |
 | `tests/` | Regression & Akram-parity test suite (`pytest -v tests/test_confound_free_pipeline.py`) |

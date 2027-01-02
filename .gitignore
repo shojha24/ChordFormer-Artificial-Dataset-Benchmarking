@@ -16,8 +16,10 @@ chord_data_1217
 cache_data/CQTV2
 cache_data/FrameCount
 
-.codegraph
-
 data/synth_naturalistic_lab
 
+cache_data/eval_test_cache_5folds.pkl
+
 model_repository/chordformer_trt/1
+logs/
+.codegraph/

@@ -146,7 +146,7 @@ def test_finetune_missing_pretrained_raises_filenotfound():
 def test_training_and_storage_cli_parity():
     """Verify unified CLI flags across confor_head16.py, finetune_real_fold.py, pretrain_synthetic.py, storage_creation.py."""
     for script, required_flags in [
-        ("confor_head16.py", ["--no_b7_clamp", "--no_triad_clamp", "--no_ninth_clamp", "--val_metric", "--early_end_epochs", "--no_load_checkpoint"]),
+        ("confor_head16.py", ["--no_b7_clamp", "--no_triad_clamp", "--no_ninth_clamp", "--val_metric", "--early_end_epochs", "--epoch_mult", "--no_load_checkpoint"]),
         ("finetune_real_fold.py", ["--no_b7_clamp", "--no_triad_clamp", "--no_ninth_clamp", "--val_metric", "--early_end_epochs", "--no_discriminative_lr"]),
         ("pretrain_synthetic.py", ["--batch_size", "--val_metric", "--early_end_epochs", "--no_load_checkpoint"]),
         ("storage_creation.py", ["--rebuild_labels_only"]),
@@ -155,6 +155,10 @@ def test_training_and_storage_cli_parity():
         ("eval_heads.py", ["--tau", "--crf_penalty"]),
         ("helpers/recompute_fold_weights.py", ["--dry-run"]),
         ("helpers/evaluate_synth_vs_baseline.py", ["--help"]),
+        ("helpers/statistical_rigor_audit.py", ["--n_boot", "--ctrl_jam_dir", "--ft_jam_dir"]),
+        ("helpers/weight_drift_audit.py", ["--pretrained_path", "--ft_pattern"]),
+        ("helpers/training_curve_audit.py", ["--ctrl_logs", "--ft_logs", "--out_plot"]),
+        ("helpers/fold0_cqt_reference.py", ["--fold", "--out_json"]),
     ]:
         res = subprocess.run(
             [sys.executable, str(REPO_ROOT / script), "--help"],
@@ -204,9 +208,74 @@ def test_helper_imports_work():
     import helpers.chord_recognition
     import helpers.evaluate_synth_vs_baseline
     import helpers.recompute_fold_weights
+    import helpers.statistical_rigor_audit
+    import helpers.weight_drift_audit
+    import helpers.training_curve_audit
+    import helpers.fold0_cqt_reference
 
     assert callable(helpers.recompute_fold_weights.recompute_all_folds)
     assert callable(helpers.acqa_mir.majmin_quality_only)
+
+
+def test_ismir_rigor_helpers_end_to_end(tmp_path):
+    """End-to-end functional tests for statistical_rigor_audit, weight_drift_audit, and training_curve_audit."""
+    from helpers.statistical_rigor_audit import run_audit
+    from helpers.weight_drift_audit import run_weight_drift
+    from helpers.training_curve_audit import run_curve_audit
+
+    # 1. Statistical rigor & segmentation audit on synthetic paired .lab files
+    refs = tmp_path / "refs"
+    ctrl = tmp_path / "ctrl"
+    ft = tmp_path / "ft"
+    for d in (refs, ctrl, ft):
+        d.mkdir()
+    for i in range(6):
+        (refs / f"song_{i}.lab").write_text("0.0 2.0 C:maj\n2.0 4.0 G:7\n4.0 6.0 A:min7\n")
+        (ctrl / f"song_{i}.lab").write_text("0.0 2.0 C:maj\n2.0 4.0 G:maj\n4.0 6.0 A:min\n")
+        (ft / f"song_{i}.lab").write_text("0.0 2.0 C:maj\n2.0 4.0 G:7\n4.0 6.0 A:min7\n")
+    stat_res = run_audit(
+        ctrl, ft, refs, n_boot=50, seed=42,
+        out_report=tmp_path / "stat.txt", out_json=tmp_path / "stat.json",
+    )
+    assert stat_res["n_songs"] == 6
+    assert stat_res["metrics"]["sevenths"]["ft"] > stat_res["metrics"]["sevenths"]["ctrl"]
+    assert "S_under" in stat_res["metrics"] and "S_over" in stat_res["metrics"]
+    assert (tmp_path / "stat.txt").is_file() and (tmp_path / "stat.json").is_file()
+
+    # 2. Weight-drift audit on two real ChordNet state dicts
+    net_pre = ChordNet(None)
+    pre_path = tmp_path / "pre.sdict"
+    torch.save({"net": net_pre.state_dict()}, pre_path)
+    with torch.no_grad():
+        net_pre.chordfor.output_layer.weight.add_(0.01)
+    ft_path = tmp_path / "ft_s0.sdict"
+    torch.save({"net": net_pre.state_dict()}, ft_path)
+    drift_res = run_weight_drift(
+        pre_path, str(ft_path),
+        out_report=tmp_path / "drift.txt", out_json=tmp_path / "drift.json",
+    )
+    assert drift_res["aggregate"]["Conformer L0"]["rel_l2_mean"] == pytest.approx(0.0, abs=1e-6)
+    assert drift_res["aggregate"]["Head 0 (R/T, 97)"]["rel_l2_mean"] > 0.0
+
+    # 3. Training curve & compute audit on synthetic logs + plot generation
+    log_a = tmp_path / "ctrl.log"
+    log_b = tmp_path / "ft.log"
+    log_a.write_text(
+        "[0.001000, 100.00% (245/245)] val_loss: 2.400000 best_val_loss: inf | Rec: R/T: 20.0% | F1: R/T: 22.0% (Macro-F1: 35.0%) (0 epochs away)\n"
+        "[0.000100, 100.00% (245/245)] val_loss: 2.100000 best_val_loss: 2.400000 | Rec: R/T: 28.0% | F1: R/T: 30.0% (Macro-F1: 42.5%) (0 epochs away)\n"
+        "ELAPSED=0:45:00\n"
+    )
+    log_b.write_text(
+        "[0.000100, 100.00% (245/245)] val_loss: 1.950000 best_val_loss: inf | Rec: R/T: 34.0% | F1: R/T: 36.0% (Macro-F1: 48.0%) (0 epochs away)\n"
+        "ELAPSED=0:30:00\n"
+    )
+    curve_res = run_curve_audit(
+        ctrl_logs=[log_a], ft_logs=[log_b],
+        out_report=tmp_path / "curves.txt", out_json=tmp_path / "curves.json", out_plot=tmp_path / "curves.png",
+    )
+    assert curve_res["Real Control (0.5,10)"]["total_steps"] == 490
+    assert curve_res["Real Control (0.5,10)"]["total_gpu_hours"] == pytest.approx(0.75, abs=1e-4)
+    assert (tmp_path / "curves.png").is_file()
 
 
 def test_e2e_real_storage_dataloader_and_xhmm_smoke():
