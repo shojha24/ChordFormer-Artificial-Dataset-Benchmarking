@@ -1600,7 +1600,7 @@ python3 tools/verify_parity.py --songs 2 --stress-songs 0</pre>
 
 <script>
 (function() {
-  const STORAGE_KEY = 'ismir2027_master_plan_checks_v1';
+  const STORAGE_KEY = 'ismir2027_master_plan_checks_v2';
   const boxes = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
   const fill = document.getElementById('progressFill');
   const text = document.getElementById('progressText');
@@ -1630,7 +1630,7 @@ python3 tools/verify_parity.py --songs 2 --stress-songs 0</pre>
   const state = loadState();
   boxes.forEach(box => {
     const id = box.getAttribute('data-id');
-    const isChecked = (id in state) ? Boolean(state[id]) : box.checked;
+    const isChecked = (id in state) ? Boolean(state[id]) : box.defaultChecked;
     box.checked = isChecked;
     box.closest('li').classList.toggle('done', isChecked);
     box.addEventListener('change', () => {
@@ -1643,11 +1643,11 @@ python3 tools/verify_parity.py --songs 2 --stress-songs 0</pre>
   });
 
   document.getElementById('resetChecksBtn').addEventListener('click', () => {
-    if (!confirm('Reset all checklist checkboxes?')) return;
+    if (!confirm('Reset checklist checkboxes to defaults (Weeks 1–2 completed)?')) return;
     localStorage.removeItem(STORAGE_KEY);
     boxes.forEach(b => {
-      b.checked = false;
-      b.closest('li').classList.remove('done');
+      b.checked = b.defaultChecked;
+      b.closest('li').classList.toggle('done', b.defaultChecked);
     });
     updateProgress();
   });
