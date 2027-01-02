@@ -1,250 +1,184 @@
-# ChordFormer ACR: End-to-End Pipeline Guide
-**Synthetic Pretraining → Real Domain Fine-Tuning → Multi-Head Evaluation**
+# ChordFormer Real Dataset Control Pipeline Guide
+**Non-Artificial 1,217 Corpus: Storage & Weight Preparation → Confound-Free 5-Fold Control Training `(0.5, 10.0)` → Zero-Calibration Multi-Head & MIREX Evaluation**
 
-This guide provides the complete, step-by-step instructions to reproduce the ChordFormer Automatic Chord Recognition (ACR) training pipeline from scratch: preparing real (1217) and synthetic (5,000-song) storage datasets, running Stage 1 synthetic pretraining, Stage 2 real fine-tuning with replay and discriminative learning rates, and executing evaluation benchmarks across all 6 chord heads.
+This guide provides the complete execution procedure for training and evaluating the **Real-Only 1,217 ChordFormer Control** (no synthetic or artificial data). Every 1,217 data-processing, storage, fold-splitting, loss, checkpoint-selection, and evaluation step below is **strictly 1-to-1 identical** to `pretrained-dataset-ablations:PIPELINE.md` so pretrained initialization is the sole variable tested.
 
 ---
 
 ## 0. Prerequisites & Environment
-
-Activate the dedicated Conda environment and verify GPU availability:
 
 ```bash
 conda activate chordformer-bench
 export CHORDFORMER_GPU=0   # Optional: set target GPU index (0 by default)
 ```
 
-Ensure the working directories and datasets are present:
-* Working root: `/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking`
-* Synthetic audio/labels: `/home/shojha/probabilistic-composition-generator`
-  * Audio: `gen/acr-conditions/naturalistic/audio/song_*/mix.flac`
-  * Pop/Rock labels: `gen/acr-target-500k/pop-rock-labels/song_*.json` (0..3499)
-  * Jazz labels: `gen/acr-target-500k/jazz-labels/song_*.json` (0..1499)
+* **Working root:** `/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking`
+* **Real 1,217 Dataset:** 1,217 tracks registered in `new_datasets.py` (`chord_data_1217/`), split deterministically by `train_eval_test_split.py` (seed `20190326`, 730–731 train / 243 val / 243–244 test per fold).
 
 ---
 
-## Pipeline Overview
+## Real Control Pipeline Overview
 
 ```
-[ Step 1: Real 1217 Storage ]            [ Step 2: Synthetic Storage ]
-       storage_creation.py                      convert_synth_labels.py
-        │                                        create_synth_storage.py
-        ▼                                                │
-   dataset/jams_cqt.h5d                                  ▼
-   dataset/jams_xchord.h5d                     dataset/synth_naturalistic_cqt.h5d
-                                               dataset/synth_naturalistic_xchord.h5d
-        │                                                │
-        │                        ┌───────────────────────┘
-        │                        │ (Stage 1 Pretraining)
-        │                        ▼
-        │              pretrain_synthetic.py
-        │              (SpecAugment + uniform harmonic space)
-        │                        │
-        │                        ▼
-        │              cache_data/chordformer_head16_synth_pretrain.best.sdict
-        │                        │
-        └───────────────┬────────┘
-                        │ (Stage 2 Fine-Tuning: Replay + Discriminative LR)
-                        ▼
-               finetune_real_fold.py {0..4}
-               - 80% Real / 20% Synth Replay
-               - Corrected ReweightedLoss (power=0.5, max_clip=10.0)
-               - Discriminative LR (Bottom: 1.0x, Top: 0.5x, Head: 0.1x)
-               - Macro-score checkpoint selection
-                        │
-                        ▼
-               cache_data/chordformer_head16_synth_ft_s{0..4}.best.sdict
-                        │
-                        ▼ (Stage 3 Evaluation)
-               eval_heads.py (CRF Viterbi Decoding across all 6 heads)
-               evaluate_synth_vs_baseline.py (Gain vs. Real Baseline)
-               val_chordformer_head16.py (HMM Decoding to Harte .lab)
-               test_for_all_mirex.py (mir_eval MIREX / WCSR Duration-Weighted Recall)
+                      [ Raw Real 1,217 Audio & Chord Annotations ]
+                                         │
+                                         ▼
+                                storage_creation.py
+                        helpers/recompute_fold_weights.py
+                                         │
+                        ┌────────────────┼────────────────┐
+                        ▼                ▼                ▼
+             dataset/jams_cqt.h5d  dataset/jams_xchord.h5d  data/cross_subpart_weight{0..4}.pkl
+             (252-bin CQT)         (6-head add_13 labels)   (5-fold frequency counters)
+                        │                │                │
+                        └────────────────┼────────────────┘
+                                         │
+                   ┌─────────────────────┴─────────────────────┐
+                   │                                           │
+                   ▼ (Regime A — Primary: Pure Akram (0.5,10)) ▼ (Regime B — Optional Legacy: (1.0,1.0))
+      python confor_head16.py {0..4}              python confor_head16.py {0..4}
+      --power 0.5 --max_clip 10.0                 --power 0.0 --max_clip 1.0 --min_clip 1.0
+      --no_b7_clamp --no_triad_clamp              --no_b7_clamp --no_triad_clamp
+      --no_ninth_clamp --batch_size 36            --no_ninth_clamp --batch_size 36
+      --val_metric loss --early_end_epochs 5      --val_metric loss --early_end_epochs 5
+      --no_load_checkpoint                        --no_load_checkpoint
+                   │                                           │
+                   ▼                                           ▼
+      cache_data/chordformer_head16_ctrl_v7_s*.best.sdict  cache_data/chordformer_head16_ctrl_unweighted_s*.best.sdict
+                   │                                           │
+                   └─────────────────────┬─────────────────────┘
+                                         ▼
+             eval_heads.py --tau 0.0 --crf_penalty 2.0 (6-Head CRF + CSV Confusion Matrices)
+             val_chordformer_head16.py + test_for_all_mirex.py (12 HMM MIREX / WCSR Metrics)
+             helpers/evaluate_synth_vs_baseline.py (1-to-1 Gain Comparison vs. Fine-Tuned)
 ```
 
 ---
 
-## Step 1: Build Real (1217) Dataset Storage
+## Step 1: Build Real (1,217) Dataset Storage & Fold Weights
 
-If `dataset/jams_cqt.h5d` and `dataset/jams_xchord.h5d` do not exist, generate them:
+> **1-to-1 Parity Guarantee:** This step is **identical** to Step 1 in `pretrained-dataset-ablations:PIPELINE.md`. Both Control and Pretrain+Fine-Tune use the exact same `dataset/jams_cqt.h5d`, `dataset/jams_xchord.h5d`, `data/cross_subpart_weight{0..4}.pkl`, `complex_chord.py` (`maj6/min6/6 → ThirteenthTypes.add_13`, `dim7 → SeventhTypes.add_bb7`, `triad_limit=8`), and `train_eval_test_split.py` 5-fold splits.
 
 ```bash
+# Full build (CQT spectrograms + 6-head chord labels)
 python storage_creation.py
+
+# Fast label-only rebuild (~15-30s, preserves existing dataset/jams_cqt.h5d):
+python storage_creation.py --rebuild_labels_only
+
+# Recompute 5-fold class frequency counters directly from dataset/jams_xchord.h5d:
+python helpers/recompute_fold_weights.py
 ```
 
-* **Output files created:**
-  * `dataset/jams_cqt.h5d` (252-bin CQT spectrogram features for 1,217 songs)
-  * `dataset/jams_xchord.h5d` (6-head ground-truth chord label matrices)
-  * `data/cross_subpart_weight{0..4}.pkl` (Class frequency counters for 5-fold cross-validation)
+### Outputs Created:
+* `dataset/jams_cqt.h5d`: Constant-Q Transform features (288 extracted bins sliced to 252 bins with pitch-shift windowing, 36 bins/octave, `sr=22050`, `hop_length=512`).
+* `dataset/jams_xchord.h5d`: Frame-aligned 6-head ground-truth label matrix (`complex_chord.py`, Akram `add_13` taxonomy + `triad_limit=8`):
+  1. `Head 0`: Root + Triad quality (97 classes: `N` + 8 qualities `maj, min, sus4, sus2, dim, aug, 5, 1` × 12 roots)
+  2. `Head 1`: Bass pitch class (13 classes: `N` + 12 pitch classes)
+  3. `Head 2`: 7th Extension (4 classes: `N`, `7`, `b7`, `bb7` — `dim7` only)
+  4. `Head 3`: 9th Extension (4 classes: `N`, `9`, `#9`, `b9`)
+  5. `Head 4`: 11th Extension (3 classes: `N`, `11`, `#11`)
+  6. `Head 5`: 13th Extension (3 classes: `N`, `13` incl. `maj6/min6/6`, `b13`)
+* `data/cross_subpart_weight{0..4}.pkl`: Exact per-fold class-count counters over `get_train_set_ids(fold)` (verified by `tests/test_confound_free_pipeline.py`).
 
 ---
 
-## Step 2: Build Artificial Dataset Storage
+## Step 2: 5-Fold Real-Only Control Training (`confor_head16.py`)
 
-### 2.1 Convert Synthetic JSON Annotations to Harte `.lab` Files
+> **1-to-1 Fine-Tuning Parity:** Uses the exact same `confor_head16.py` backbone (`NL=4, d=256, H=16, GroupNorm, conv-first, AdamW, bfloat16`), pure Akram `ReweightedLoss(power=0.5, max_clip=10.0)` with **all 3 local heuristic floor clamps OFF**, `batch_size=36`, `--val_metric loss`, `early_end_epochs=5`, and uniform LR as Stage 2 in `pretrained-dataset-ablations:PIPELINE.md`.
 
-Converts 5,000 synthetic song JSONs (3,500 Pop/Rock + 1,500 Jazz, matching the 70/30 genre split) into Harte `.lab` format with chord syntax normalization:
+### Regime A (Primary): Pure Akram Reweighted Control `(0.5, 10.0)` — Zero Clamps
 
-```bash
-python convert_synth_labels.py
-```
-* **Output:** 5,000 files in `data/synth_naturalistic_lab/song_0.lab` ... `song_4999.lab`.
-
-### 2.2 Extract CQTs and Build Synthetic HDF5 Storage
-
-Extracts 252-bin Constant-Q Transforms across 16 parallel workers and caches features into HDF5:
+Applies Akram et al.'s exact square-root inverse-frequency weighting $w_k = \min((\max_j N_j / N_k)^{0.5}, 10.0)$ with all 3 local heuristic clamps OFF:
 
 ```bash
-python create_synth_storage.py
+# Single fold (e.g. Fold 0)
+python confor_head16.py 0 \
+  --power 0.5 --max_clip 10.0 \
+  --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+  --batch_size 36 --val_metric loss --early_end_epochs 5 \
+  --save_name "chordformer_head16_ctrl_v7_s0" \
+  --no_load_checkpoint
+
+# All 5 folds sequentially:
+for fold in 0 1 2 3 4; do
+  python confor_head16.py $fold \
+    --power 0.5 --max_clip 10.0 \
+    --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+    --batch_size 36 --val_metric loss --early_end_epochs 5 \
+    --save_name "chordformer_head16_ctrl_v7_s${fold}" \
+    --no_load_checkpoint
+done
 ```
-* **Output files created:**
-  * `dataset/synth_naturalistic_cqt.h5d` (5,000 synthetic audio CQTs, ~20 GB)
-  * `dataset/synth_naturalistic_xchord.h5d` (5,000 6-head label matrices, ~425 MB)
+
+* **Saved Checkpoints:** `cache_data/chordformer_head16_ctrl_v7_s{0..4}.best.sdict`
+* **LR Schedule:** `{1e-3: 28, 1e-4: 15, 1e-5: 10, 1e-6: 5}` with `early_end_epochs=5` (trains strictly to validation convergence).
+
+### Regime B (Optional Companion): Unweighted Control `(1.0, 1.0)`
+
+Clips every class weight to `1.0` (standard unweighted cross-entropy across all 6 heads):
+
+```bash
+for fold in 0 1 2 3 4; do
+  python confor_head16.py $fold \
+    --power 0.0 --max_clip 1.0 --min_clip 1.0 \
+    --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+    --batch_size 36 --val_metric loss --early_end_epochs 5 \
+    --save_name "chordformer_head16_ctrl_unweighted_s${fold}" \
+    --no_load_checkpoint
+done
+```
+
+* **Saved Checkpoints:** `cache_data/chordformer_head16_ctrl_unweighted_s{0..4}.best.sdict`
 
 ---
 
-## Step 3: Stage 1 — Synthetic Pretraining
+## Step 3: Identical Zero-Calibration 5-Fold Evaluation (`--tau 0.0`)
 
-Pretrains the Conformer backbone and 6 output heads over the synthetic harmonic distribution using SpecAugment (Time & Frequency masking) to encourage robust invariant representations:
+Uses the **exact same evaluation commands and decoder penalties** as `pretrained-dataset-ablations:PIPELINE.md` (`eval_heads.py` `τ_crf=2.0`, `--tau 0.0`, no bias calibration; `xhmm_ismir.py` `τ_crf=30.0`), evaluated from the exact same 5 checkpoints:
 
+### 3.1 6-Head CRF Out-of-Fold Evaluation & Confusion Matrices
 ```bash
-python pretrain_synthetic.py \
-  --batch_size 36 \
-  --num_workers 8 \
-  --save_name chordformer_head16_synth_pretrain
-```
-
-* **Default LR Schedule:** 15 epochs at $10^{-3}$, 10 epochs at $10^{-4}$, 5 epochs at $10^{-5}$.
-* **Data Split:** 4,500 training songs / 500 validation songs.
-* **Output Checkpoint:** `cache_data/chordformer_head16_synth_pretrain.best.sdict`.
-
----
-
-## Step 4: Stage 2 — Real Domain Fine-Tuning
-
-Fine-tunes the pretrained model on real music folds using the 4-part anti-forgetting architecture:
-1. **Replay Buffer (`--replay_ratio 0.2`):** Mixes 80% real audio with 20% synthetic replay samples per batch.
-2. **Loss Reweighting (`--loss_power 0.5 --loss_max_clip 10.0`):** Gives rare alterations up to 10x weight without gradient explosion.
-3. **Discriminative LR:** Lower layers adapt to real acoustic timbre ($1.0 \times \text{lr}$), upper layers preserve contextual grammar ($0.5 \times \text{lr}$), and classification heads retain rare extension weights ($0.1 \times \text{lr}$).
-4. **Macro Checkpointing (`--val_metric macro`):** Selects best checkpoints based on macro class accuracy across all 6 heads.
-
-### Run a Single Fold (e.g. Fold 0):
-```bash
-python finetune_real_fold.py 0 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain.best.sdict \
-  --save_prefix chordformer_head16_synth_ft \
-  --replay_ratio 0.2 \
-  --loss_max_clip 10.0 \
-  --loss_power 0.5 \
-  --val_metric macro
-```
-
-### Run All 5 Folds:
-```bash
-python finetune_real_fold.py -1 \
-  --pretrained_path cache_data/chordformer_head16_synth_pretrain.best.sdict \
-  --save_prefix chordformer_head16_synth_ft \
-  --replay_ratio 0.2 \
-  --loss_max_clip 10.0 \
-  --loss_power 0.5 \
-  --val_metric macro
-```
-
-* **Output Checkpoints:** `cache_data/chordformer_head16_synth_ft_s0.best.sdict` ... `s4.best.sdict`.
-
----
-
-## Step 5: Stage 3 — Evaluation & Benchmarking
-
-### 5.1 Evaluate Fine-Tuned Model Across All 6 Heads
-Runs CRF Viterbi decoding over all 5 cross-validation test splits:
-
-```bash
+mkdir -p evals cf_mats
 python eval_heads.py \
-  --model_pattern "chordformer_head16_synth_ft_s%d.best" \
+  --model_pattern "chordformer_head16_ctrl_v7_s%d.best" \
   --crf_penalty 2.0 \
-  --save_path eval_heads_synth_ft_report.txt
+  --tau 0.0 \
+  --save_path evals/eval_heads_ctrl_v7_oof_report.txt \
+  --cm_dir cf_mats/confusion_matrices_ctrl_v7_oof
 ```
 
-### 5.2 Compare Against Real Baseline
-Calculates macro gain, head frame accuracy, and rare alteration recall gains against the baseline 1217 model:
-
+### 3.2 Standard MIREX / WCSR Evaluation (Out-of-Fold HMM Decoding)
 ```bash
-python evaluate_synth_vs_baseline.py \
-  --baseline eval_heads_report.txt \
-  --synth eval_heads_synth_ft_report.txt \
-  --out comparison_summary.txt
+python val_chordformer_head16.py "chordformer_head16_ctrl_v7_s%d.best" full --n_jobs 12
+python test_for_all_mirex.py "output/output_chordformer_head16_ctrl_v7_s%d.best_hmm_full/jam/"
+mv eval_results.txt evals/eval_mirex_ctrl_v7_results.txt
+mv eval_detailed_breakdown.txt evals/eval_mirex_ctrl_v7_breakdown.txt
+mv confusion_matrix.png cf_mats/confusion_matrix_ctrl_v7.png
+mv confusion_matrix.pdf cf_mats/confusion_matrix_ctrl_v7.pdf
 ```
-
-### 5.3 Standard MIREX / WCSR Evaluation (Segment-Level Duration-Weighted Recall)
-
-To evaluate according to standard MIREX Automatic Chord Recognition (ACR) conventions using Weighted Chord Symbol Recall (WCSR):
-
-#### 1. Decode Test Tracks with HMM to Harte `.lab` Files:
-Inference runs across the 5 cross-validation folds on the 1,217 real songs, decoding multi-head frame predictions into standard chord interval annotations via `XHMMDecoder`. Decoding is parallelized across CPU cores (`--n_jobs 12` by default):
-
-```bash
-python val_chordformer_head16.py "<model_pattern>" <chord_dict> [--n_jobs 12]
-```
-
-* **Reweighted (0.5, 10.0) Checkpoints:**
-  ```bash
-  python val_chordformer_head16.py "chordformer_head16(0.5,10.0)_s%d.best" full --n_jobs 12
-  ```
-* **Fine-Tuned Checkpoints:**
-  ```bash
-  python val_chordformer_head16.py "chordformer_head16_synth_ft_s%d.best" full --n_jobs 12
-  ```
-* **Baseline Real 1217 Checkpoints:**
-  ```bash
-  python val_chordformer_head16.py "chordformer_head16(1.0,1.0)_s%d.best" full --n_jobs 12
-  ```
-* **Output:** Generates 1,217 `.lab` files under `output/output_<model_pattern>_hmm_<chord_dict>/jam/*.lab`.
-
-#### 2. Compute Duration-Weighted MIREX / WCSR Accuracies:
-Evaluates the decoded `.lab` files against the ground-truth annotations in `chord_data_1217/chordlab/` using `mir_eval.chord.weighted_accuracy`:
-
-```bash
-python test_for_all_mirex.py "output/<output_folder>/jam/"
-```
-
-* **Example for reweighted (0.5, 10.0) models:**
-  ```bash
-  python test_for_all_mirex.py "output/output_chordformer_head16(0.5,10.0)_s%d.best_hmm_full/jam/"
-  ```
-* **Example for fine-tuned models:**
-  ```bash
-  python test_for_all_mirex.py "output/output_chordformer_head16_synth_ft_s%d.best_hmm_full/jam/"
-  ```
-* **Example for baseline 1217 models:**
-  ```bash
-  python test_for_all_mirex.py "output/output_chordformer_head16(1.0,1.0)_s%d.best_hmm_full/jam/"
-  ```
-* **Metrics Computed:**
-  * **WCSR Scores (%):** Root, Thirds, MajorMinor, Triads, Sevenths, Tetrads, MIREX, and bass-inversions (`thirds_inv`, `majmin_inv`, `triads_inv`, `sevenths_inv`, `tetrads_inv`).
-  * **Detailed Quality Breakdown:** Per-class Ground Truth Duration (s), GT Share, Recall, Precision, F1-Score, and Top Confusion.
-  * **Output Artifacts:** Writes `eval_results.txt`, `eval_detailed_breakdown.txt`, `confusion_matrix.pdf`, and `confusion_matrix.png`.
 
 ---
 
-## Quick-Start Command Cheat Sheet
+## Step 4: Compare Performance Gains Against Pretrained+Fine-Tuned
 
 ```bash
-# 1. Prepare synthetic storage
-python convert_synth_labels.py
-python create_synth_storage.py
-
-# 2. Stage 1: Pretrain on synthetic data
-python pretrain_synthetic.py --batch_size 36
-
-# 3. Stage 2: Fine-tune on real folds (Fold 0 test)
-python finetune_real_fold.py 0 --replay_ratio 0.2 --loss_max_clip 10.0 --val_metric macro
-
-# 4. Stage 3: Evaluate and compare (Frame-Level CRF)
-python eval_heads.py --model_pattern "chordformer_head16_synth_ft_s%d.best" --save_path eval_heads_synth_ft_report.txt
-python evaluate_synth_vs_baseline.py --baseline eval_heads_report.txt --synth eval_heads_synth_ft_report.txt
-
-# 5. Stage 4: Standard MIREX / WCSR Duration-Weighted Evaluation
-python val_chordformer_head16.py "chordformer_head16_synth_ft_s%d.best" full --n_jobs 12
-python test_for_all_mirex.py "output/output_chordformer_head16_synth_ft_s%d.best_hmm_full/jam/"
+python helpers/evaluate_synth_vs_baseline.py \
+  --baseline evals/eval_heads_ctrl_v7_oof_report.txt \
+  --synth evals/eval_heads_synth_ft_v7_oof_report.txt \
+  --out evals/eval_comparison_v7_summary.txt
 ```
+
+---
+
+## Output Directory Convention
+
+| Directory | Contents |
+| :--- | :--- |
+| `dataset/` | HDF5 feature & label datasets (`jams_cqt.h5d`, `jams_xchord.h5d`) |
+| `cache_data/` | Model checkpoints (`.sdict`) and extractor caches (`CQTV2/`, `FrameCount/`) |
+| `output/` | HMM-decoded `.lab` chord predictions (`output_<model>_hmm_<dict>/jam/`) |
+| `evals/` | All evaluation text reports (`eval_heads_*.txt`, `eval_mirex_*.txt`, `eval_comparison_*.txt`) |
+| `cf_mats/` | All CSV confusion matrix directories (`confusion_matrices_*/`) and MIREX confusion matrix plots (`confusion_matrix_*.png/.pdf`) |
+| `helpers/` | Supporting utilities (`recompute_fold_weights.py`, `evaluate_synth_vs_baseline.py`, etc.) |
+| `tests/` | Regression & Akram-parity test suite (`pytest -v tests/test_confound_free_pipeline.py`) |
