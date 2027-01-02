@@ -54,14 +54,10 @@
     import json                                                                             
     from pathlib import Path                                                                
                                                                                             
-    AUDIO_DIR = "/home/shojha/probabilistic-composition-generator/gen/acr-                  
-  conditions/naturalistic/audio"                                                            
-    POP_DIR = "/home/shojha/probabilistic-composition-generator/gen/acr-target-500k/pop-    
-  rock-labels"                                                                              
-    JAZZ_DIR = "/home/shojha/probabilistic-composition-generator/gen/acr-target-500k/jazz-  
-  labels"                                                                                   
-    OUT_LAB_DIR = "/home/shojha/ChordFormer-Artificial-Dataset-                             
-  Benchmarking/data/synth_naturalistic_lab"                                                 
+    AUDIO_DIR = "../probabilistic-composition-generator/gen/acr-conditions/naturalistic/audio"
+    POP_DIR = "../probabilistic-composition-generator/gen/acr-target-500k/pop-rock-labels"
+    JAZZ_DIR = "../probabilistic-composition-generator/gen/acr-target-500k/jazz-labels"
+    OUT_LAB_DIR = "data/synth_naturalistic_lab"
                                                                                             
     os.makedirs(OUT_LAB_DIR, exist_ok=True)                                                 
                                                                                             
@@ -99,10 +95,8 @@
     from settings import DEFAULT_SR, DEFAULT_HOP_LENGTH, DEFAULT_WIN_SIZE,                  
   DEFAULT_CHORD_DICT                                                                        
                                                                                             
-    AUDIO_DIR = "/home/shojha/probabilistic-composition-generator/gen/acr-                  
-  conditions/naturalistic/audio"                                                            
-    LAB_DIR = "/home/shojha/ChordFormer-Artificial-Dataset-                                 
-  Benchmarking/data/synth_naturalistic_lab"                                                 
+    AUDIO_DIR = "../probabilistic-composition-generator/gen/acr-conditions/naturalistic/audio"
+    LAB_DIR = "data/synth_naturalistic_lab"
                                                                                             
     def create_synth_pool():                                                                
         pool = DataPool('synth_naturalistic')                                               

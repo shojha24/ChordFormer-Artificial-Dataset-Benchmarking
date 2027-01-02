@@ -1,7 +1,7 @@
 # ChordFormer ACR: End-to-End Pipeline Guide
 **v7 Zero-Leakage Synthetic Pretraining (5,000 Songs, 85/15 Split) → Zero-Shot 1217 Diagnostics → Confound-Free 1-to-1 Real Fine-Tuning `(0.5, 10.0)` → Zero-Calibration Multi-Head & MIREX Evaluation**
 
-This guide provides step-by-step instructions to reproduce the full ChordFormer Automatic Chord Recognition (ACR) pipeline on the **v7 5,000-song zero-leakage synthetic corpus** (see `/home/shojha/probabilistic-composition-generator/CORPUS_GEN_REFERENCE.md`):
+This guide provides step-by-step instructions to reproduce the full ChordFormer Automatic Chord Recognition (ACR) pipeline on the **v7 5,000-song zero-leakage synthetic corpus** (see `../probabilistic-composition-generator/CORPUS_GEN_REFERENCE.md`, assuming `probabilistic-composition-generator` is cloned as a sibling directory next to `ChordFormer-Artificial-Dataset-Benchmarking`):
 1. Preparing real (1,217 songs) HDF5 storage & 5-fold weights — **identical to `control-benchmark:PIPELINE.md`**.
 2. Preparing synthetic (5,000 songs / ~500,000 chord events, 85% Pop/Rock + 15% Jazz) HDF5 storage.
 3. Running **Stage 1** synthetic pretraining (`pretrain_synthetic.py`, SpecAugment + 12-semitone pitch shift, 7-epoch schedule).
@@ -18,13 +18,13 @@ conda activate chordformer-bench
 export CHORDFORMER_GPU=0   # Optional: set target GPU index (0 by default)
 ```
 
-* **Working root:** `/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking`
-* **Real 1,217 Dataset:** 1,217 tracks registered in `new_datasets.py` (`chord_data_1217/`), split deterministically by `train_eval_test_split.py` (seed `20190326`, 730–731 train / 243 val / 243–244 test per fold).
-* **Synthetic 5,000-Song v7 Assets:** `/home/shojha/probabilistic-composition-generator`
-  * Audio: `gen/acr-conditions-5k/naturalistic/audio/song_*/mix.flac` (`0..4999`)
-  * Pop/Rock labels (**85% = 4,250 songs**): `gen/acr-target-5k/pop-rock-labels/song_*.json` (`0..4249`)
-  * Jazz labels (**15% = 750 songs**): `gen/acr-target-5k/jazz-labels/song_*.json` (`0..749`)
-  * Clean zero-leakage priors (`distributions/overlap_certificate.json`: `0` overlapping tracks with 1,217; `--temperature 1.60`, `--sustained-inversion-rate 0.085`, `--bimodal-natural-ratio 0.60`, `--macro-structure-rate 0.85`).
+* **Working directory:** Run all commands from the root of the `ChordFormer-Artificial-Dataset-Benchmarking` repository (`.`).
+* **Real 1,217 Dataset:** 1,217 tracks placed in `chord_data_1217/` (configured by `JAM_DATASET_PATH` in `settings.py` and loaded by `new_datasets.py`), split deterministically by `train_eval_test_split.py` (seed `20190326`, 730–731 train / 243 val / 243–244 test per fold).
+* **Synthetic 5,000-Song v7 Assets:** `../probabilistic-composition-generator` (cloned into the same parent directory as this repository)
+  * Audio: `../probabilistic-composition-generator/gen/acr-conditions-5k/naturalistic/audio/song_*/mix.flac` (`0..4999`)
+  * Pop/Rock labels (**85% = 4,250 songs**): `../probabilistic-composition-generator/gen/acr-target-5k/pop-rock-labels/song_*.json` (`0..4249`)
+  * Jazz labels (**15% = 750 songs**): `../probabilistic-composition-generator/gen/acr-target-5k/jazz-labels/song_*.json` (`0..749`)
+  * Clean zero-leakage priors (`../probabilistic-composition-generator/distributions/overlap_certificate.json`: `0` overlapping tracks with 1,217; `--temperature 1.60`, `--sustained-inversion-rate 0.085`, `--bimodal-natural-ratio 0.60`, `--macro-structure-rate 0.85`).
 
 ---
 
@@ -82,6 +82,28 @@ export CHORDFORMER_GPU=0   # Optional: set target GPU index (0 by default)
 ## Step 1: Build Real (1,217) Dataset Storage & Fold Weights
 
 > **1-to-1 Parity Guarantee:** This step is **identical** to Step 1 in `control-benchmark:PIPELINE.md`. Both Control and Pretrain+Fine-Tune use the exact same `dataset/jams_cqt.h5d`, `dataset/jams_xchord.h5d`, `data/cross_subpart_weight{0..4}.pkl`, `complex_chord.py` (`maj6/min6/6 → ThirteenthTypes.add_13`, `dim7 → SeventhTypes.add_bb7`, `triad_limit=8`), and `train_eval_test_split.py` 5-fold splits.
+
+### 1.1 Place the 1,217-Song Corpus Before Storage Creation
+Following the upstream ChordFormer dataset layout (`settings.py`: `JAM_DATASET_PATH = 'chord_data_1217'`), place the 1,217-song benchmark corpus at `chord_data_1217/` in the repository root (or update `JAM_DATASET_PATH` in `settings.py` to your workspace-relative or custom path) with the following structure:
+
+```text
+chord_data_1217/
+    audio/
+        filelist.txt
+        <song_name>.mp3
+        ...
+    references_v2/
+        <song_name>.jams
+        ...
+    chordlab/
+        <song_name>.lab
+        ...
+```
+
+* Each line in `chord_data_1217/audio/filelist.txt` lists one track (`new_datasets.py:create_jam_dataset()` reads `os.path.basename(line.strip())`, so the basename must match `<song_name>.mp3` inside `audio/`).
+* Every listed track must have a matching JAMS annotation in `chord_data_1217/references_v2/<song_name>.jams` and Harte chord label file in `chord_data_1217/chordlab/<song_name>.lab` (1,217 tracks total).
+
+### 1.2 Extract Real CQT/Label HDF5 Stores & Recompute 5-Fold Weights
 
 ```bash
 # Full build (CQT spectrograms + 6-head chord labels)
@@ -355,7 +377,7 @@ python helpers/fold0_cqt_reference.py --fold 0 --out_json evals/real_fold0_train
 ```
 
 ### 7.5 Focused 3-Knob Generator Design Ablations (Table 3)
-In `/home/shojha/probabilistic-composition-generator`, generate 3 compact ablation corpora (2,500–5,000 songs each) isolating each generator design axis, then run Steps 2–4 above (`pretrain_synthetic.py` → zero-shot 1,217 eval) under distinct `--save_name` tags:
+In `../probabilistic-composition-generator`, generate 3 compact ablation corpora (2,500–5,000 songs each) isolating each generator design axis, then run Steps 2–4 above (`pretrain_synthetic.py` → zero-shot 1,217 eval) under distinct `--save_name` tags:
 1. **Ablation A (Acoustic Mastering — Dry GM vs. Calibrated DSP):** Re-run Step 3 audio projection (`tools/project_condition_corpus.py`) with `--no-reverb --no-production-fx --no-power-chord-distortion --no-noise-floor --no-codec-aug --detune-cents 0.0` → pretrain as `chordformer_head16_synth_pretrain_v7_dry`.
 2. **Ablation B (Macro-Structure — Un-Looped vs. 4/8-Chord Looping):** Re-run Step 1 (`target_corpus_gen.py`) with `--macro-structure-rate 0.0` → pretrain as `chordformer_head16_synth_pretrain_v7_noloop`.
 3. **Ablation C (Operating Point — 100% Natural vs. Bimodal `0.60`):** Re-run Step 1 (`target_corpus_gen.py`) with `--bimodal-natural-ratio 1.0` → pretrain as `chordformer_head16_synth_pretrain_v7_natural`.

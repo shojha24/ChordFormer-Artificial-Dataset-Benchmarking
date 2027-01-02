@@ -5,21 +5,26 @@ import argparse
 from pathlib import Path
 import complex_chord
 
-GEN_ROOT = "/home/shojha/probabilistic-composition-generator/gen"
+GEN_ROOT = os.path.join("..", "probabilistic-composition-generator", "gen")
+if not os.path.isdir(GEN_ROOT):
+    _candidate = Path(__file__).resolve().parent.parent / "probabilistic-composition-generator" / "gen"
+    if _candidate.is_dir():
+        GEN_ROOT = os.path.relpath(_candidate)
+
 if os.path.isdir(os.path.join(GEN_ROOT, "acr-target-5k")):
-    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-5k/naturalistic/audio")
-    DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-5k/pop-rock-labels")
-    DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-5k/jazz-labels")
+    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-5k", "naturalistic", "audio")
+    DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-5k", "pop-rock-labels")
+    DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-5k", "jazz-labels")
     DEFAULT_TOTAL_SONGS = 5000
     DEFAULT_POP_COUNT = len(list(Path(DEFAULT_POP_DIR).glob("song_*.json"))) if os.path.isdir(DEFAULT_POP_DIR) else 4250
 else:
-    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-10k/naturalistic/audio")
-    DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-10k/pop-rock-labels")
-    DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-10k/jazz-labels")
+    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-10k", "naturalistic", "audio")
+    DEFAULT_POP_DIR = os.path.join(GEN_ROOT, "acr-target-10k", "pop-rock-labels")
+    DEFAULT_JAZZ_DIR = os.path.join(GEN_ROOT, "acr-target-10k", "jazz-labels")
     DEFAULT_TOTAL_SONGS = 10000
     DEFAULT_POP_COUNT = len(list(Path(DEFAULT_POP_DIR).glob("song_*.json"))) if os.path.isdir(DEFAULT_POP_DIR) else 8500
 
-DEFAULT_OUT_LAB_DIR = "/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking/data/synth_naturalistic_lab"
+DEFAULT_OUT_LAB_DIR = os.path.join("data", "synth_naturalistic_lab")
 
 def normalize_harte(label):
     if not label or label in ('N', 'X'):

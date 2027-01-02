@@ -328,3 +328,35 @@ def test_e2e_real_storage_dataloader_and_xhmm_smoke():
         loss = net.loss(torch.tensor(batch_x, device=dev), torch.tensor(batch_y, device=dev))
         assert torch.isfinite(loss)
         loss.backward()
+
+
+def test_relative_paths_and_no_hardcoded_home(tmp_path):
+    """Ensure synthetic storage scripts and PIPELINE.md use relative sibling paths with zero /home/ hardcoding."""
+    import convert_synth_labels
+    import create_synth_storage
+
+    for rel in ("PIPELINE.md", "convert_synth_labels.py", "create_synth_storage.py"):
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        assert "/home/" not in text, f"Found hardcoded /home/ path in {rel}"
+
+    assert not os.path.isabs(convert_synth_labels.GEN_ROOT)
+    assert not os.path.isabs(convert_synth_labels.DEFAULT_OUT_LAB_DIR)
+    assert not os.path.isabs(create_synth_storage.GEN_ROOT)
+    assert not os.path.isabs(create_synth_storage.DEFAULT_LAB_DIR)
+    assert "probabilistic-composition-generator" in convert_synth_labels.GEN_ROOT
+    assert "probabilistic-composition-generator" in create_synth_storage.GEN_ROOT
+
+    # Live relative-path smoke test when sibling generator output is present
+    if os.path.isdir(convert_synth_labels.DEFAULT_POP_DIR) and os.path.isdir(create_synth_storage.DEFAULT_AUDIO_DIR):
+        convert_synth_labels.convert_all(
+            total_songs=2,
+            pop_count=2,
+            out_dir=str(tmp_path),
+        )
+        assert (tmp_path / "song_0.lab").is_file()
+        assert (tmp_path / "song_1.lab").is_file()
+        pool = create_synth_storage.create_synth_pool(
+            num_songs=2,
+            lab_dir=str(tmp_path),
+        )
+        assert len(pool.entries) == 2
