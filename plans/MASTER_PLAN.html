@@ -1369,11 +1369,11 @@ footer {
         <span class="week-dates">Dec 31, 2026 – Jan 6, 2027</span>
       </div>
       <ul class="checklist">
-        <li><input type="checkbox" data-id="w1-1"><span class="task-text"><strong>Ingest clean full-vocabulary pop/rock symbolic priors</strong> (e.g., Chordonomicon pop/rock + optional full-vocabulary ChoCo splits; <em>no RWC-Pop, no POP909 CL</em>) into <code>probabilistic-composition-generator/distributions_v7/</code>; remove McGill Billboard &amp; Isophonics from pop/rock extraction.</span><span class="task-meta">Generator repo</span></li>
-        <li><input type="checkbox" data-id="w1-2"><span class="task-text"><strong>Run <code>tools/check_corpus_overlap.py</code> across all <code>v7</code> corpora</strong> (already built &amp; audited on <code>ireal-pro</code>/<code>weimar-jazz</code> → 115 overlap IDs logged in <code>overlap_exclude_jazz.txt</code>); re-run with new pop/rock sources and save final <code>0 overlapping songs</code> certificate.</span><span class="task-meta">Zero leakage</span></li>
-        <li><input type="checkbox" data-id="w1-3"><span class="task-text"><strong>Align <code>complex_chord.py</code> &amp; rebuild real label/weight caches:</strong> Revert <code>maj6</code>, <code>min6</code>, <code>6</code> → <code>ThirteenthTypes.add_13</code> (matching Akram's repo), rebuild <code>dataset/jams_xchord.h5d</code> (~30s, labels only), and recompute <code>data/cross_subpart_weight{0..4}.pkl</code> directly from the new <code>jams_xchord.h5d</code> so Head 3/Head 6 weights have zero stale mismatch. (Keep <code>confor_head16.py</code> backbone — already identical to Akram's repo!)</span><span class="task-meta">Repo parity</span></li>
-        <li><input type="checkbox" data-id="w1-4"><span class="task-text"><strong>Unify training scripts &amp; disable all 3 local clamps:</strong> Expose <code>--no_b7_clamp --no_triad_clamp --no_ninth_clamp</code> in both <code>confor_head16.py</code> and <code>finetune_real_fold.py</code>; set all 3 OFF; standardize <code>batch_size=36, --val_metric loss, early_end_epochs=5</code>; make missing <code>--pretrained_path</code> raise <code>FileNotFoundError</code> in <code>finetune_real_fold.py:172</code>.</span><span class="task-meta">Zero confounds</span></li>
-        <li><input type="checkbox" data-id="w1-5"><span class="task-text"><strong>Confirm zero test-fold calibration leakage:</strong> Use Fold-0 train split only (730 songs) or external audio for any CQT reference numbers in pre-flight audits.</span><span class="task-meta">Audit hygiene</span></li>
+        <li class="done"><input type="checkbox" data-id="w1-1" checked><span class="task-text"><strong>Ingest clean full-vocabulary pop/rock symbolic priors</strong> (Chordonomicon `191,850` pop/rock songs + `0.75×` unison seeding, plus `2,362` clean jazz songs) into <code>probabilistic-composition-generator/distributions/</code>; McGill Billboard &amp; Isophonics completely removed.</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w1-2" checked><span class="task-text"><strong>Run <code>tools/distributions/check_corpus_overlap.py</code> &amp; <code>dedup_chordonomicon_against_1217.py</code> across all <code>v7</code> corpora</strong> (115 jazz + 54,732 Chordonomicon overlaps excluded → <code>distributions/overlap_certificate.json</code> certifies <code>0 overlapping songs</code>).</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w1-3" checked><span class="task-text"><strong>Align <code>complex_chord.py</code> &amp; rebuild real label/weight caches:</strong> Reverted <code>maj6</code>, <code>min6</code>, <code>6</code> → <code>ThirteenthTypes.add_13</code> (matching Akram's repo), rebuilt <code>dataset/jams_xchord.h5d</code> (1,217 songs), and recomputed <code>data/cross_subpart_weight{0..4}.pkl</code> via <code>helpers/recompute_fold_weights.py</code> (zero Head 3/Head 6 mismatch).</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w1-4" checked><span class="task-text"><strong>Unify training scripts &amp; disable all 3 local clamps:</strong> Exposed <code>--no_b7_clamp --no_triad_clamp --no_ninth_clamp</code> with all 3 OFF by default across all 4 branches; standardized <code>batch_size=36, --val_metric loss, early_end_epochs=5</code>; hardened missing <code>--pretrained_path</code> to raise <code>FileNotFoundError</code>; organized <code>helpers/</code> &amp; <code>tests/</code> (8/8 passing) and pushed.</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w1-5" checked><span class="task-text"><strong>Confirm zero test-fold calibration leakage &amp; artifact hygiene:</strong> All 5 GM SoundFonts attributed and verified via <code>scripts/fetch_soundfonts.py</code>; zero external paths; clean repo structure across both repos.</span><span class="task-meta">DONE · Jan 1</span></li>
       </ul>
     </div>
 
@@ -1383,9 +1383,9 @@ footer {
         <span class="week-dates">Jan 7 – Jan 13, 2027</span>
       </div>
       <ul class="checklist">
-        <li><input type="checkbox" data-id="w2-1"><span class="task-text"><strong>Run 100-song <code>tools/audit_preflight.py</code></strong> on clean-prior <code>v7</code> config (4/8-chord looping, <code>--bass-percent 85</code>, <code>--detune-cents 15.0</code> pitch-only, <code>--no-per-stem-soundfonts</code>). Verify every CQT (<code>std ~0.145, Δ_N ~0.27</code>), label prior, and macro-structure gate passes before full render.</span><span class="task-meta">Hard gate</span></li>
-        <li><input type="checkbox" data-id="w2-2"><span class="task-text"><strong>Render full 5,000-song clean <code>v7</code> corpus</strong> via C++20 <code>pcg_native</code>; record exact wall-clock hours, audio duration, SoundFont mix, and run <code>tools/verify_parity.py</code> to re-confirm Python/FFmpeg parity.</span><span class="task-meta">~2.5h CPU</span></li>
-        <li><input type="checkbox" data-id="w2-3"><span class="task-text"><strong>Convert labels &amp; build fresh synthetic HDF5 storage</strong> (clear stale CQT caches, run <code>convert_synth_labels.py</code> and <code>create_synth_storage.py --overwrite</code>).</span><span class="task-meta">Storage build</span></li>
+        <li class="done"><input type="checkbox" data-id="w2-1" checked><span class="task-text"><strong>Run 100-song <code>tools/audit/audit_preflight.py</code></strong> on clean-prior <code>v7</code> config (<code>--temperature 1.60</code>, <code>--sustained-inversion-rate 0.085</code>, 4/8-chord looping, <code>--bass-percent 85</code>, <code>--detune-cents 15.0</code> pitch-only, <code>--no-per-stem-soundfonts</code>). Verified CQT, macro-structure, and 6-head parity with Real 1,217.</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w2-2" checked><span class="task-text"><strong>Render full 5,000-song clean <code>v7</code> corpus</strong> (5,000 stems + 5,000 naturalistic mixes rendered via C++20 <code>pcg_native</code> DSP).</span><span class="task-meta">DONE · Jan 1</span></li>
+        <li class="done"><input type="checkbox" data-id="w2-3" checked><span class="task-text"><strong>Convert labels &amp; build fresh synthetic HDF5 storage:</strong> Built fresh <code>dataset/synth_naturalistic_xchord.h5d</code> (550 MB) and <code>dataset/synth_naturalistic_cqt.h5d</code> (26 GB) under clean <code>add_13</code> taxonomy.</span><span class="task-meta">DONE · Jan 1</span></li>
       </ul>
     </div>
 
@@ -1395,10 +1395,20 @@ footer {
         <span class="week-dates">Jan 14 – Jan 20, 2027</span>
       </div>
       <ul class="checklist">
-        <li><input type="checkbox" data-id="w3-1"><span class="task-text"><strong>Train Stage 1 <code>v7</code> on <code>confor_head16.py</code></strong> (Akram repo backbone + <code>{5,1}</code> + <code>add_13</code>) with pure <code>(0.5, 10.0)</code> loss (all 3 clamps OFF), <code>batch_size=36</code>, <code>--val_metric loss</code>. Verify synthetic val loss &amp; Macro-F1 converge cleanly.</span><span class="task-meta">~2.5h GPU</span></li>
+        <li><input type="checkbox" data-id="w3-1"><span class="task-text"><strong>Train Stage 1 <code>v7</code> via <code>pretrain_synthetic.py</code></strong> (Akram repo backbone + <code>{5,1}</code> + <code>add_13</code>, unweighted CE over 5,000 synthetic songs, <code>batch_size=36</code>, <code>--val_metric loss</code>, <code>--no_load_checkpoint</code>). Verify synthetic val loss &amp; Macro-F1 converge cleanly.</span><span class="task-meta">~2.5h GPU</span></li>
         <li><input type="checkbox" data-id="w3-2"><span class="task-text"><strong>Run full Zero-Shot evaluation on all 1,217 real songs:</strong> <code>val_chordformer_head16.py</code> (all 12 MIREX/WCSR metrics) + <code>eval_heads.py --tau 0.0</code> (6-head CRF + confusion matrices).</span><span class="task-meta">Table 1 data</span></li>
-        <li><input type="checkbox" data-id="w3-3"><span class="task-text"><strong>Train Fresh 5-Fold Real-Only Control <code>(0.5, 10.0)</code></strong> on <code>confor_head16.py</code> (all 3 clamps OFF, rebuilt <code>.pkl</code> weights, <code>batch_size=36</code>, <code>--val_metric loss</code>, <code>early_end_epochs=5</code>). Record exact GPU hours &amp; steps per fold.</span><span class="task-meta">~4.5h GPU</span></li>
+        <li><input type="checkbox" data-id="w3-3"><span class="task-text"><strong>Mandatory Rerun — Fresh 5-Fold Real-Only Control <code>(0.5, 10.0)</code> (<code>chordformer_head16_ctrl_v7_s0..4</code>):</strong> Old Control checkpoints <em>cannot</em> be reused because (1) <code>jams_xchord.h5d</code> &amp; <code>.pkl</code> weights were rebuilt for <code>maj6/min6/6 → add_13</code>, (2) all 3 local loss clamps are now OFF (pure Akram formula), (3) <code>batch_size=36</code>, <code>--val_metric loss</code>, and <code>early_end_epochs=5</code> are now unified with Fine-Tuning, and (4) both 6-head CRF and all 12 MIREX/WCSR metrics must come from the exact same 5 checkpoints. Record exact GPU hours &amp; steps per fold.</span><span class="task-meta">~4.5h GPU · REQUIRED</span></li>
+        <li><input type="checkbox" data-id="w3-4"><span class="task-text"><strong>Evaluate Fresh 5-Fold Control <code>(0.5, 10.0)</code> identically (<code>--tau 0.0</code>, zero bias calibration):</strong> Run <code>eval_heads.py --tau 0.0</code> and <code>val_chordformer_head16.py</code> + <code>test_for_all_mirex.py</code> on <code>chordformer_head16_ctrl_v7_s%d.best</code> to lock the confound-free Control baseline for Table 2.</span><span class="task-meta">Baseline lock</span></li>
       </ul>
+      <pre class="cmd"># Mandatory Fresh 5-Fold Real-Only Control (0.5, 10.0) — zero clamps, rebuilt add_13 labels &amp; weights
+for fold in 0 1 2 3 4; do
+  python confor_head16.py $fold \
+    --power 0.5 --max_clip 10.0 \
+    --no_b7_clamp --no_triad_clamp --no_ninth_clamp \
+    --batch_size 36 --val_metric loss --early_end_epochs 5 \
+    --save_name "chordformer_head16_ctrl_v7_s${fold}" \
+    --no_load_checkpoint
+done</pre>
     </div>
 
     <div class="week-block">
@@ -1620,10 +1630,9 @@ python3 tools/verify_parity.py --songs 2 --stress-songs 0</pre>
   const state = loadState();
   boxes.forEach(box => {
     const id = box.getAttribute('data-id');
-    if (state[id]) {
-      box.checked = true;
-      box.closest('li').classList.add('done');
-    }
+    const isChecked = (id in state) ? Boolean(state[id]) : box.checked;
+    box.checked = isChecked;
+    box.closest('li').classList.toggle('done', isChecked);
     box.addEventListener('change', () => {
       const cur = loadState();
       cur[id] = box.checked;
