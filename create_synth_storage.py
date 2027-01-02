@@ -1,5 +1,6 @@
 import os
 import argparse
+from pathlib import Path
 import numpy as np
 from mir import DataPool, io
 from io_new.complex_chord_io import ComplexChordIO
@@ -8,15 +9,20 @@ from extractors.cqt import CQTV2
 from mir.extractors.misc import FrameCount
 from settings import DEFAULT_SR, DEFAULT_HOP_LENGTH, DEFAULT_WIN_SIZE, DEFAULT_CHORD_DICT
 
-GEN_ROOT = "/home/shojha/probabilistic-composition-generator/gen"
+GEN_ROOT = os.path.join("..", "probabilistic-composition-generator", "gen")
+if not os.path.isdir(GEN_ROOT):
+    _candidate = Path(__file__).resolve().parent.parent / "probabilistic-composition-generator" / "gen"
+    if _candidate.is_dir():
+        GEN_ROOT = os.path.relpath(_candidate)
+
 if os.path.isdir(os.path.join(GEN_ROOT, "acr-conditions-5k")):
-    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-5k/naturalistic/audio")
+    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-5k", "naturalistic", "audio")
     DEFAULT_NUM_SONGS = 5000
 else:
-    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-10k/naturalistic/audio")
+    DEFAULT_AUDIO_DIR = os.path.join(GEN_ROOT, "acr-conditions-10k", "naturalistic", "audio")
     DEFAULT_NUM_SONGS = 10000
 
-DEFAULT_LAB_DIR = "/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking/data/synth_naturalistic_lab"
+DEFAULT_LAB_DIR = os.path.join("data", "synth_naturalistic_lab")
 
 def create_synth_pool(num_songs=DEFAULT_NUM_SONGS, audio_dir=DEFAULT_AUDIO_DIR, lab_dir=DEFAULT_LAB_DIR):
     pool = DataPool('synth_naturalistic')

@@ -182,7 +182,7 @@ trtexec \
 
 # 3. Launch NVIDIA Triton Inference Server with dual-stream dynamic batching
 #    (max_batch_size: 32, preferred_batch_size: [8, 16, 32], max_queue_delay_microseconds: 5000, count: 2)
-tritonserver --model-repository=/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking/model_repository
+tritonserver --model-repository="$(pwd)/model_repository"
 
 # 4. Benchmark concurrency scaling (L=1 to L=16) via Triton perf_analyzer
 perf_analyzer -m chordformer_ensemble -u localhost:8001 -i grpc \

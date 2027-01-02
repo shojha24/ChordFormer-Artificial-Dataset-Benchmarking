@@ -12,8 +12,8 @@ conda activate chordformer-bench
 export CHORDFORMER_GPU=0   # Optional: set target GPU index (0 by default)
 ```
 
-* **Working root:** `/home/shojha/ChordFormer-Artificial-Dataset-Benchmarking`
-* **Real 1,217 Dataset:** 1,217 tracks registered in `new_datasets.py` (`chord_data_1217/`), split deterministically by `train_eval_test_split.py` (seed `20190326`, 730–731 train / 243 val / 243–244 test per fold).
+* **Working directory:** Run all commands from the root of the `ChordFormer-Artificial-Dataset-Benchmarking` repository (`.`).
+* **Real 1,217 Dataset:** 1,217 tracks placed in `chord_data_1217/` (configured by `JAM_DATASET_PATH` in `settings.py` and loaded by `new_datasets.py`), split deterministically by `train_eval_test_split.py` (seed `20190326`, 730–731 train / 243 val / 243–244 test per fold).
 
 ---
 
@@ -58,6 +58,28 @@ export CHORDFORMER_GPU=0   # Optional: set target GPU index (0 by default)
 ## Step 1: Build Real (1,217) Dataset Storage & Fold Weights
 
 > **1-to-1 Parity Guarantee:** This step is **identical** to Step 1 in `pretrained-dataset-ablations:PIPELINE.md`. Both Control and Pretrain+Fine-Tune use the exact same `dataset/jams_cqt.h5d`, `dataset/jams_xchord.h5d`, `data/cross_subpart_weight{0..4}.pkl`, `complex_chord.py` (`maj6/min6/6 → ThirteenthTypes.add_13`, `dim7 → SeventhTypes.add_bb7`, `triad_limit=8`), and `train_eval_test_split.py` 5-fold splits.
+
+### 1.1 Place the 1,217-Song Corpus Before Storage Creation
+Following the upstream ChordFormer dataset layout (`settings.py`: `JAM_DATASET_PATH = 'chord_data_1217'`), place the 1,217-song benchmark corpus at `chord_data_1217/` in the repository root (or update `JAM_DATASET_PATH` in `settings.py` to your workspace-relative or custom path) with the following structure:
+
+```text
+chord_data_1217/
+    audio/
+        filelist.txt
+        <song_name>.mp3
+        ...
+    references_v2/
+        <song_name>.jams
+        ...
+    chordlab/
+        <song_name>.lab
+        ...
+```
+
+* Each line in `chord_data_1217/audio/filelist.txt` lists one track (`new_datasets.py:create_jam_dataset()` reads `os.path.basename(line.strip())`, so the basename must match `<song_name>.mp3` inside `audio/`).
+* Every listed track must have a matching JAMS annotation in `chord_data_1217/references_v2/<song_name>.jams` and Harte chord label file in `chord_data_1217/chordlab/<song_name>.lab` (1,217 tracks total).
+
+### 1.2 Extract Real CQT/Label HDF5 Stores & Recompute 5-Fold Weights
 
 ```bash
 # Full build (CQT spectrograms + 6-head chord labels)
